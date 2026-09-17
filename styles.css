@@ -1,0 +1,257 @@
+/*
+Old background color: #090040
+Old rectangle color: #471396
+
+New background color: #030017
+New rectangle color: #090040
+*/
+
+body {
+    margin: 0;
+    background-color: #030017;
+    color: whitesmoke;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    text-align: center;
+    display: flex;
+}
+
+h1 {
+    font-size: 300%;
+}
+
+.rectangle {
+    background-color: #090040;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12pt;
+    box-shadow: 0 1px 5px #14085f;
+    margin-top: 10px;
+}
+
+.button {
+    margin: 10px;
+    background-color: #471396;
+    color:aliceblue;
+    border-radius: 12pt;
+    padding: 6px 12px;
+    box-shadow: 0 1px 5px #090040;
+    border: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background-color: #FFCC00;
+    color: #090040;
+}
+
+#answer-options {
+    display: flex;
+    flex-direction: column;
+}
+
+.option-button {
+    margin: 10px;
+    background-color: #471396;
+    color:aliceblue;
+    border-radius: 12pt;
+    padding: 6px 12px;
+    box-shadow: 0 1px 5px #090040;
+    border: none;
+    cursor: pointer;
+}
+
+.option-button:hover {
+    background-color: #FFCC00;
+    color: #090040;
+}
+
+input {
+    border-radius: 12pt;
+    background-color: #090040;
+    color: aliceblue;
+    padding-left: 5pt;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #030017;
+    justify-content: flex-end;
+    padding: 15px 20px;
+    min-height: 50px;
+    border-radius: 12pt;
+}
+
+.top-bar-button {
+    margin-right: 10px;
+    background-color: #471396;
+    color:aliceblue;
+    border-radius: 12pt;
+    padding: 5pt;
+    box-shadow: 0 1px 5px #090040;
+    border: none;
+    cursor: pointer;
+}
+
+/* Container oben rechts */
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+    font-size: 0.9rem;
+}
+
+/* Stylings für den Anmelde-Link & Abmelde-Button */
+.nav-btn {
+    background-color: #471396;
+    color: aliceblue;
+    padding: 6px 12px;
+    border-radius: 4px;
+    border-radius: 12pt;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.nav-btn:hover {
+    background-color: #FFCC00;
+    color: #090040;
+}
+
+
+/* Fancy navigation bar wooo */
+
+/* --- Sidebar Styling --- */
+.sidebar {
+    width: 240px;
+    background-color: #1a0066;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #471396;
+}
+
+.sidebar-header h3 {
+    margin: 0;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+}
+
+.sidebar-nav a {
+    color: #FFCC00;
+    text-decoration: none;
+    padding: 12px 20px;
+    font-size: 1rem;
+    transition: background-color 0.2s;
+}
+
+.sidebar-nav a:hover {
+    background-color: #471396;
+}
+
+/* --- Main Content Layout --- */
+.main-wrapper {
+    margin-left: 240px; /* Offset for desktop sidebar width */
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.burger-btn, .close-btn {
+    display: none; /* Hidden on Desktop */
+    background: none;
+    border: none;
+    color: #FFCC00;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.burger-btn {
+    display: none; /* Hidden on desktop */
+    background-color: #471396;
+    color: #FFCC00;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+/* Back-drop shadow when menu is open on mobile */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+}
+
+
+/* --- Mobile View (Screens below 768px wide) --- */
+@media (max-width: 768px) {
+    /* Hide sidebar by sliding it to the left */
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    /* Class added by JS to slide sidebar back in */
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    /* Reset content offset on mobile */
+    .main-wrapper {
+        margin-left: 0;
+    }
+
+    /* Show burger button */
+    .burger-btn {
+        display: block;
+        position: static;
+        top: 15px;
+        left: 15px;
+        z-index: 900;
+        background-color: #471396;
+        padding: 8px 12px;
+        border-radius: 4px;
+    }
+
+    .close-btn {
+        display: block;
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    .content {
+        padding: 10px, 20px;
+    }
+}

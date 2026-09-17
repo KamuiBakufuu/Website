@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, inital-scale=1.0">
+        <title>Eroberer 9000</title>
+        <link rel="stylesheet" href="styles.css">
+        <link rel="stylesheet" href="sidebar.css">
+        <script src="script.js" defer></script>
+        <script type="module" src="auth/auth.js" defer></script>
+    </head>
+    <body>
+
+        
+
+        <!-- Overlay backdrop for mobile when menu is open -->
+        <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Navigation</h3>
+                <!-- Close button for mobile -->
+                <button class="close-btn" onclick="toggleSidebar()">✕</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html">Startseite</a>
+                <a href="map.html">Karte</a>
+                <a href="profile.html">Profil</a>
+                <a href="#settings">Einstellungen</a>
+            </nav>
+        </aside>
+
+        <!-- Header für die Statusanzeige oben rechts -->
+        <div class="main-wrapper">
+            <header class="top-bar">
+                <button class="burger-btn" id="burger-btn" onclick="toggleSidebar()">
+                ☰
+                </button>
+                <div id="user-info" class="user-info">
+                    <span id="user-email"></span>
+                    <a href="auth/auth.html" id="nav-login-btn" class="nav-btn">
+                        <button id="login-home" class="top-bar-button" style="display: none;">Login</button>
+                    </a>
+                    <button id="nav-logout-btn" class="nav-btn" style="display: none;">Abmelden</button>
+                </div>
+            </header>
+
+            <main class="content">
+                <div class="rectangle">
+                    <h1>Die Karte</h1>
+                </div>
+                <div class="rectangle">
+                    <h2>Bisher nichts zu sehen...</h2>
+                    <p>Schau später nochmal vorbei!</p>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>
