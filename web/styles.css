@@ -213,6 +213,14 @@ input {
     z-index: 999;
 }
 
+.points-badge {
+    background-color: #FFCC00;
+    color: #090040;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+}
 
 /* --- Mobile View (Screens below 768px wide) --- */
 @media (max-width: 768px) {

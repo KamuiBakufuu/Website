@@ -1,0 +1,22 @@
+.directory
+sample_data/
+.venv/
+
+# Bootstrapped Python versions
+/bin/
+
+# Python tmp files
+__pycache__
+
+# GitHub issue mirror
+.prism/
+
+# Maturin builds, and other native editable builds
+*.so
+*.pyd
+*.dll
+/dist
+/crates/uv-build/dist
+
+# macOS
+**/.DS_Store
