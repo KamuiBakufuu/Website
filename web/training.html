@@ -51,6 +51,11 @@
                 </div>
                 <div class="rectangle">
                     <h2>Aufgaben generieren</h2>
+                    <form action="{{ url_for("gfg")}}" method="post">
+                        <label>Datei hochladen</label><br>
+                        <input type="file" id="training_file_input" name="traing_file" required><br>
+                        <button type="submit">Hochladen</button>
+                    </form>
                     <button class="button" id="trial" onclick="showTask()">Versuchs mal!</button>
                     <div id="quiz-container" style="display: none;">
                         <p>Was ist das Ergebnis von 1+1?</p>
