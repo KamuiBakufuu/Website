@@ -1,32 +1,60 @@
-import os, sys
-from hand2text.main import main
+import os, sys, pymupdf, base64
+from openai import OpenAI
+from PIL import Image
 
-print("Gib den Pfad der Datei an: ")
-filePath = input()
-print("Name der neuen Datei: ")
-new_file_name = input()
-txt_output_folder = "/home/leana/Nextcloud/Schule/FPI/13.1/Website/Text/Text Output"
-new_file_path = f"{txt_output_folder}/{new_file_name}"
-text = None
+# Turn pdf into seperate images
+filePath = "sample_data/physik-1.pdf"
+saveFolder = "sample_data/pdf_to_image/"
+base64_image_list = []
 
-def extract_text_from_pdf(pdfPath, out_txt_path):
-    if "OPENAI_API_KEY" not in os.environ:
-        print("Fehler: Bitte setze zerst die Umgebungsvariable OPENAI_API_KEY!")
-        sys.exit(1)
+os.makedirs(saveFolder, exist_ok=True)
 
-    if not os.path.exists(pdfPath):
-        print(f"Fehler: Die Datei '{pdfPath}' wurde nicht gefunden.")
-        sys.exit(1)
-
-    print(f"Starte Textextraktion für '{pdfPath}")
-    print("Sende Daten an die API...")
-
+def convert_image_to_base64(image_path):
     try:
-        main(pdf_path=pdfPath, output_txt_folder=out_txt_path)
+        with open(image_path, "rb") as image_file:
+            base64_encoded_image = base64.b64encode(image_file.read())
+        base64_string = base64_encoded_image.decode("utf-8")
+        return base64_string
 
-        print("\n=== ERFOLG ===")
-        print(f"Text gespeichert in '{txt_output_folder}'")
+    except FileNotFoundError:
+        print(f"File not found {image_path}")
+        return None
+
     except Exception as e:
-        print(f"\nEin Fehler ist aufgetreten: {e}")
+        print(f"An error occurred {e}")
+        return None
 
-extract_text_from_pdf(filePath, new_file_path)
+doc = pymupdf.open(filePath)
+for i, page in enumerate(doc):
+    pix = page.get_pixmap(dpi=200)
+    pix.save(f"{saveFolder}page-{i+1}.png")
+doc.close()
+
+for file_number, file_entry in enumerate(os.scandir(saveFolder)):
+    # filter out non-images first
+    if (file_entry.is_file() and file_entry.name.endswith(".png")):
+        base64_image = convert_image_to_base64(file_entry.path)
+        base64_image_list.append(base64_image)
+
+client = OpenAI(
+    base_url="http://127.0.0.1:11434/v1/chat/completions",
+    api_key="ollama",
+)
+for filename, base64_image in base64_image_list:
+    response = client.chat.completions.create(
+        model="glm-ocr",
+        messages=[
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "image_url",
+                        "image_url": f"data:image/png;base64,{base64_image}"
+                    },
+                ],
+            }
+        ],
+    )
+
+print("===========OCR RESPONSE================")
+print(response)
