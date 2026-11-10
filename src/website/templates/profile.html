@@ -4,10 +4,9 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, inital-scale=1.0">
         <title>Eroberer 9000</title>
-        <link rel="stylesheet" href="styles.css">
-        <link rel="stylesheet" href="sidebar.css">
-        <script src="script.js" defer></script>
-        <script type="module" src="auth/auth.js" defer></script>
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+        <script type="module" src="{{ url_for('static', filename='auth/auth.js') }}" defer></script>
     </head>
     <body>
 
@@ -17,19 +16,7 @@
         <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
         <!-- Sidebar Navigation -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <h3>Navigation</h3>
-                <!-- Close button for mobile -->
-                <button class="close-btn" onclick="toggleSidebar()">✕</button>
-            </div>
-            <nav class="sidebar-nav">
-                <a href="index.html">Startseite</a>
-                <a href="map.html">Karte</a>
-                <a href="profile.html">Profil</a>
-                <a href="settings.html">Einstellungen</a>
-            </nav>
-        </aside>
+        {% include 'navbar.html' %}
 
         <!-- Header für die Statusanzeige oben rechts -->
         <div class="main-wrapper">

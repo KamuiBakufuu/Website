@@ -43,7 +43,27 @@ def index():
 
     return render_template("index.html", results=results)
 
+@app.route("/auth", methods=["GET", "POST"])
+def auth_page():
+    return render_template("auth.html")
 
+@app.route("/map", methods=["GET", "POST"])
+def map_page():
+    return render_template("map.html")
+
+@app.route("/profile", methods=["GET", "POST"])
+def profile_page():
+    return render_template("profile.html")
+
+@app.route("/settings", methods=["GET", "POST"])
+def settings_page():
+    return render_template("settings.html")
+
+@app.route("/training", methods=["GET", "POST"])
+def training_page():
+    return render_template("training.html")
+
+    
 # @app.route("/", methods=["GET", "POST"])         # <-- URL bei welcher der Code auasgeführt wird
 # def gfg():
 #     if request.method == "POST":

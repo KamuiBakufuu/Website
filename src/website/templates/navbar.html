@@ -1,0 +1,14 @@
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h3>Navigation</h3>
+        <!-- Close button for mobile -->
+        <button class="close-btn" onclick="toggleSidebar()">✕</button>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="{{ url_for('index') }}">Startseite</a>
+        <a href="{{ url_for('map_page') }}">Karte</a>
+        <a href="{{ url_for('training_page') }}">Training</a>
+        <a href="{{ url_for('profile_page') }}">Profil</a>
+        <a href="{{ url_for('settings_page') }}">Einstellungen</a>
+    </nav>
+</aside>
