@@ -6,11 +6,12 @@ from PIL import Image
 filePath = "sample_data/physik-1.pdf"
 saveFolder = "sample_data/pdf_to_image/"
 base64_image_list = []
+pix_list = []
 
 os.makedirs(saveFolder, exist_ok=True)
 
 client = OpenAI(
-    base_url="http://127.0.0.1:11434/v1/chat/completions",
+    base_url="http://127.0.0.1:11434/v1",
     api_key="ollama",
 )
 
@@ -18,8 +19,10 @@ def pdf_to_images(path_to_file, save_location):
     doc = pymupdf.open(path_to_file)
     for i, page in enumerate(doc):
         pix = page.get_pixmap(dpi=200)
-        pix.save(f"{save_location}page-{i+1}.png")
+        pix.save(f"{save_location}page-{i+1}.png")      # for debug purposes images are saved
+        pix_list.append([f"{save_location}page-{i+1}.png", pix])
     doc.close()
+    return pix_list
 
 # Image to base64 string
 def convert_image_to_base64(image_path):

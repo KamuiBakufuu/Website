@@ -54,6 +54,25 @@
                     <h1>Eroberer <br> 9000</h1>
                 </div>
                 <div class="rectangle">
+                    <h2>Datei hochladen</h2>
+
+                    <form enctype="multipart/form-data" method="post">
+                        <label>Datei hochladen</label><br>
+                        <input type="file" id="pdf_file_input" name="pdf_file" required><br>
+                        <button type="submit">Hochladen</button>
+                    </form>
+
+                    {% if results %}
+                        <hr>
+                        <h3>Results</h3>
+
+                        {% for filename, text in results %}
+                            <h4>{{filename}}</h4>
+                            <pre style="background: #f4f4f4; padding: 10px;">{{text}}</pre>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="rectangle">
                     <h2>Beispielaufgabe</h2>
 
                     <!--Testen und so-->
