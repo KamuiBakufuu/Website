@@ -1,6 +1,7 @@
 .directory
 sample_data/
 .venv/
+.vscode/launch.json
 
 # Bootstrapped Python versions
 /bin/

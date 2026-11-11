@@ -2,26 +2,21 @@ import os, sys, pymupdf, base64
 from openai import OpenAI
 from PIL import Image
 
-# Turn pdf into seperate images
-filePath = "sample_data/physik-1.pdf"
-saveFolder = "sample_data/pdf_to_image/"
-base64_image_list = []
-pix_list = []
-
-os.makedirs(saveFolder, exist_ok=True)
-
 client = OpenAI(
-    base_url="http://127.0.0.1:11434/v1",
-    api_key="ollama",
+    base_url="https://ai.strawbase.net/v1",
+    api_key="sk_gom_8W2-i8gferoR145cWNUR9EvejKoGn2E6b9hPNjed9e4",
 )
 
 def pdf_to_images(path_to_file, save_location):
+    pix_list = []
+    os.makedirs(save_location, exist_ok=True)
     doc = pymupdf.open(path_to_file)
     for i, page in enumerate(doc):
         pix = page.get_pixmap(dpi=200)
-        pix.save(f"{save_location}page-{i+1}.png")      # for debug purposes images are saved
-        pix_list.append([f"{save_location}page-{i+1}.png", pix])
+        pix.save(f"{save_location}/page-{i+1}.png")      # for debug purposes images are saved
+        pix_list.append([f"{save_location}/page-{i+1}.png", pix])
     doc.close()
+    print("Pictures created")
     return pix_list
 
 # Image to base64 string
@@ -42,16 +37,12 @@ def convert_image_to_base64(image_path):
 
 # list of base64 strings to list of text
 def base64_to_text(base64_list):
-    # for file_number, file_entry in enumerate(os.scandir(saveFolder)):
-    #     # filter out non-images first
-    #     if (file_entry.is_file() and file_entry.name.endswith(".png")):
-    #         base64_image = convert_image_to_base64(file_entry.path)
-    #         base64_image_list.append(base64_image)
     response_list =  []
 
+    print("It is thinking hard right now...")
     for base64_image in base64_list:
         response = client.chat.completions.create(
-            model="glm-ocr",
+            model="z-ai/glm-ocr",
             messages=[
                 {
                     "role": "user",
@@ -64,7 +55,11 @@ def base64_to_text(base64_list):
                 }
             ],
         )
-        response_list.append(response)
+        extracted_text = response.choices[0].message.content
+        response_list.append(extracted_text)
 
     print("===========OCR RESPONSE================")
-    print(response)
+    for i in response_list:
+        print(i)
+
+    return response_list

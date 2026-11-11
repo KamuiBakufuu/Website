@@ -36,11 +36,7 @@ def index():
                 base64_string = convert_image_to_base64(image[0])
                 base64_strings.append(base64_string)
 
-            response_text_list = base64_to_text(base64_strings)
-            print("==============OCR RESPONSE============")
-            for response in response_text_list:
-                print(response)
-
+            results = base64_to_text(base64_strings)
     return render_template("index.html", results=results)
 
 @app.route("/auth", methods=["GET", "POST"])

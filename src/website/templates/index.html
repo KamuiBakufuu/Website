@@ -21,7 +21,7 @@
 
             <main class="content">
                 <div class="rectangle">
-                    <h1>Eroberer <br> 9000</h1>
+                    <h1>Eroberer 9000</h1>
                 </div>
                 <div class="rectangle">
                     <h2>Datei hochladen</h2>
@@ -35,10 +35,8 @@
                     {% if results %}
                         <hr>
                         <h3>Results</h3>
-
-                        {% for filename, text in results %}
-                            <h4>{{filename}}</h4>
-                            <pre style="background: #f4f4f4; padding: 10px;">{{text}}</pre>
+                        {% for text in results %}
+                            <pre style="background: #f4f4f4; color: #333333; padding: 15px; white-space: pre-wrap; border-radius: 4px;">{{ text }}</pre>
                         {% endfor %}
                     {% endif %}
                 </div>
