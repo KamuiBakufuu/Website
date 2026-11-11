@@ -263,3 +263,15 @@ input {
         padding: 10px, 20px;
     }
 }
+
+form {
+    margin: 10px;
+}
+
+label, input {
+    margin: 5px;
+}
+
+.form_button {
+    border-radius: 12pt;
+}

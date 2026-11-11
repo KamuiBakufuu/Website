@@ -27,13 +27,30 @@
                     <h1>Training</h1>
                 </div>
                 <div class="rectangle">
+                    <h2>Übung</h2>
+                    <form>
+                        <label>Fach:</label>
+                        <select name="subject" id="subject_select">
+                            <option value="it">Informatik</option>
+                            <option value="maths">Mathe</option>
+                            <option value="english">Englisch</option>
+                            <option value="bv">BV</option>
+                            <option value="physics">Physik</option>
+                            <option value="german">Deutsch</option>
+                        </select>
+                    </form>
+                </div>
+                <div class="rectangle">
                     <h2>Aufgaben generieren</h2>
-                    <!-- Need to fix at some point -->
                      <form enctype="multipart/form-data" method="post">
                         <label>Datei hochladen</label><br>
                         <input type="file" id="training_file_input" name="training_file" required><br>
-                        <button type="submit">Hochladen</button>
+                        <button class="button" type="submit">Hochladen</button>
                     </form>
+
+                </div>
+                <div class="rectangle">
+                    <h2>Probeaufgabe</h2>
                     <button class="button" id="trial" onclick="showTask()">Versuchs mal!</button>
                     <div id="quiz-container" style="display: none;">
                         <p>Was ist das Ergebnis von 1+1?</p>
