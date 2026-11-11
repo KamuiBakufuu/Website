@@ -20,18 +20,7 @@
 
         <!-- Header für die Statusanzeige oben rechts -->
         <div class="main-wrapper">
-            <header class="top-bar">
-                <button class="burger-btn" id="burger-btn" onclick="toggleSidebar()">
-                ☰
-                </button>
-                <div id="user-info" class="user-info">
-                    <span id="user-email"></span>
-                    <a href="auth/auth.html" id="nav-login-btn" class="nav-btn">
-                        <button id="login-home" class="top-bar-button" style="display: none;">Login</button>
-                    </a>
-                    <button id="nav-logout-btn" class="nav-btn" style="display: none;">Abmelden</button>
-                </div>
-            </header>
+            {% include 'header.html' %}
 
             <main class="content">
                 <div class="rectangle">
@@ -40,9 +29,9 @@
                 <div class="rectangle">
                     <h2>Aufgaben generieren</h2>
                     <!-- Need to fix at some point -->
-                    <form action="{{ url_for("")}}" method="post">
+                     <form enctype="multipart/form-data" method="post">
                         <label>Datei hochladen</label><br>
-                        <input type="file" id="training_file_input" name="traing_file" required><br>
+                        <input type="file" id="training_file_input" name="training_file" required><br>
                         <button type="submit">Hochladen</button>
                     </form>
                     <button class="button" id="trial" onclick="showTask()">Versuchs mal!</button>
