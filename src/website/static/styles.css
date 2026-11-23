@@ -275,3 +275,16 @@ label, input {
 .form_button {
     border-radius: 12pt;
 }
+
+.flexbox-container {
+    display: flex;
+    flex-flow: row;
+    margin: 0px  10px 20px 10px;
+}
+
+.brighter-rectangle {
+    background-color: #471396;
+    padding: 0px 20px;
+    border-radius: 12pt;
+    margin: 10px;
+}

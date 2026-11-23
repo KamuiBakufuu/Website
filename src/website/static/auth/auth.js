@@ -185,3 +185,17 @@ onAuthStateChanged(auth, (user) => {
         logoutBtn.style.display = "none";
     }
 });
+
+// Karten Farbe
+function getRandomTerritoryColor() {
+    const colors = ["#FFCC00", "#00E5FF", "#FF4081", "#76FF03", "#FF6E40", "#E040FB", "#1DE9B6"];
+    return colors[Math.floor(Math.random() * colors.length)];
+}
+
+export async function createUserProfile(user, username) {
+    const userRef = doc(db, "users", user.uid);
+    await setDoc(userRef, {
+        username: username,
+        color: getRandomTerritoryColor()
+    });
+}

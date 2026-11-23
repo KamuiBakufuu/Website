@@ -55,46 +55,47 @@ def profile_page():
 def settings_page():
     return render_template("settings.html")
 
-@app.route("/training", methods=["GET", "POST"])
+@app.route("/training", methods=["GET"])
 def training_page():
-    results = []
-    base64_strings = []
-    if request.method == "POST":
-        if "training_file" not in request.files:
-            return redirect(redirect.url)
-
-        file = request.files['training_file']
-
-        if file.filename == "":
-            return redirect(redirect.url)
-
-        if file:
-            filename = secure_filename(file.filename)
-            filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-            file.save(filepath)
-
-            # OCR PIPELINE
-            pix_list = pdf_to_images(filepath, SAVE_FOLDER)
-            for image in pix_list:          # image is as sublist in the list pix_list
-                base64_string = convert_image_to_base64(image[0])
-                base64_strings.append(base64_string)
-
-            response_text_list = base64_to_text(base64_strings)
-            print("==============OCR RESPONSE============")
-            for response in response_text_list:
-                print(response)
     return render_template("training.html")
 
-    
-# @app.route("/", methods=["GET", "POST"])         # <-- URL bei welcher der Code auasgeführt wird
-# def gfg():
+@app.route("/api/file_upload", methods=["POST"])
+def file_upload():
+    results = []
+    base64_strings = []
+    if "training_file" not in request.files:
+        return "No file submitted.", 400
+
+    file = request.files['training_file']
+
+    if file.filename == "":
+        return "File name is empty.", 400
+
+    if file:
+        filename = secure_filename(file.filename)
+        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        file.save(filepath)
+
+        # OCR PIPELINE
+        pix_list = pdf_to_images(filepath, SAVE_FOLDER)
+        for image in pix_list:          # image is as sublist in the list pix_list
+            base64_string = convert_image_to_base64(image[0])
+            base64_strings.append(base64_string)
+
+        results = base64_to_text(base64_strings)
+        return results
+
+@app.route("/api/choose_subject", methods=["POST"])
+def choose_subject():
+    subject = request.form["subject"]
+    print(subject)
+    return subject
+
+# def get_tasks():
 #     if request.method == "POST":
-#         file = request.form.get("traing_file")
-#         split_tup = os.path.splitext(file)
-#         print(split_tup[0])
-#         print(split_tup[1])
-#         return "<p>Hello World</p>"
-#     return "<p>Bye World</p>"
+#         subject = request.form.get("subject")
+#         print(subject)
+#     return render_template("training.html")
 
 def main() -> None:
     print("Starting Flask development server via uv...")

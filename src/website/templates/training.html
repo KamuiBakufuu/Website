@@ -28,7 +28,7 @@
                 </div>
                 <div class="rectangle">
                     <h2>Übung</h2>
-                    <form>
+                    <form method="post" action="/api/choose_subject">
                         <label>Fach:</label>
                         <select name="subject" id="subject_select">
                             <option value="it">Informatik</option>
@@ -37,12 +37,21 @@
                             <option value="bv">BV</option>
                             <option value="physics">Physik</option>
                             <option value="german">Deutsch</option>
-                        </select>
+                        </select><br>
+                        <button type="submit" class="button">Gib mir Aufgaben!</button>
                     </form>
+
+                    {% if results %}
+                        <hr>
+                        <h3>Results</h3>
+                        {% for text in results %}
+                            <pre style="background: #f4f4f4; color: #333333; padding: 15px; white-space: pre-wrap; border-radius: 4px;">{{ text }}</pre>
+                        {% endfor %}
+                    {% endif %}
                 </div>
                 <div class="rectangle">
                     <h2>Aufgaben generieren</h2>
-                     <form enctype="multipart/form-data" method="post">
+                     <form enctype="multipart/form-data" method="post" action="/api/file_upload">
                         <label>Datei hochladen</label><br>
                         <input type="file" id="training_file_input" name="training_file" required><br>
                         <button class="button" type="submit">Hochladen</button>
