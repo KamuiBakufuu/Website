@@ -4,14 +4,12 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, inital-scale=1.0">
         <title>Eroberer 9000</title>
+        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
         <script src="{{ url_for('static', filename='script.js') }}" defer></script>
         <script type="module" src="{{ url_for('static', filename='auth/auth.js') }}" defer></script>
     </head>
     <body>
-
-        
-
         <!-- Overlay backdrop for mobile when menu is open -->
         <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
@@ -27,10 +25,44 @@
                     <h1>Die Karte</h1>
                 </div>
                 <div class="rectangle">
-                    <h2>Bisher nichts zu sehen...</h2>
-                    <p>Schau später nochmal vorbei!</p>
+                    <!--Fachauswahl-->
+                    <div class="subject-tabs" id="subject-tabs">
+                        <button class="button active-subject" data-subject="maths">Mathe</button>
+                        <button class="button" data-subject="english">Englisch</button>
+                    </div>
+
+                    <!--Karte-->
+                    <div class="rectangle map-container" id="map-container">
+                        <div class="map-controls">
+                            <button class="button" id="reset-zoom-btn">Zentrieren</button>
+                        </div>
+                        <svg id="voronoi-map" viewBox="0 0 900 600"></svg>
+                    </div>
+
+                    <!-- Tooltip -->
+                    <div id="map-tooltip" class="map-tooltip hidden">
+                        <strong id="tooltip-name">Spieler</strong>
+                        <div id="tooltip-points">0 Punkte</div>
+                        <div id="tooltip-percent" class="tooltip-highlight">0.0% Gebiet</div>
+                    </div>
+
+                    <!-- Challenge -->
+                     <div id="challenge-modal" class="modal-backdrop hidden">
+                        <div class="rectangle modal-box">
+                            <h2 id="modal-player-name">Spieler herausfordern</h2>
+                            <p id="modal-stats"></p>
+                            <div class="flexbox-container">
+                                <button class="button" id="confirm-challenge-btn">Herausfordern!</button>
+                                <button class="button" id="close-modal-btn">Abbrechen</button>
+                            </div>
+                        </div>
+                     </div>
                 </div>
             </main>
+            <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+            <script src="https://cdn.jsdelivr.net/npm/d3-weighted-voronoi@1"></script>
+            <script src="https://cdn.jsdelivr.net/npm/d3-voronoi-treemap@1"></script>
+            <script type="module" src="{{ url_for('static', filename='map.js') }}"></script>
         </div>
     </body>
 </html>

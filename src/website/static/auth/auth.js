@@ -30,7 +30,7 @@ const firebaseConfig = {
 };
 
 // Firebase, Firestore & Auth initialisieren
-const app = initializeApp(firebaseConfig);
+export const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 export const db = getFirestore(app); // Datenbank-Instanz exportieren
 
