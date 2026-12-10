@@ -1,31 +1,21 @@
+import {
+    loadSubjects,
+    loadSubjectMapData,
+    seedTestStandings
+} from "/static/points.js";
+
 const WIDTH = 900;
 const HEIGHT = 600;
-let currentSubject = "maths";
+let currentSubject = "bv";
 let selectedOpponent = null;
 let activeHoveredUserId = null;
-
-const FALLBACK_COLORS = ["#EAB308", "#06B6D4", "#8B5CF6", "#10B981", "#EC4899", "#F97316", "#38BDF8"];
-
-const SUBJECT_DATA = {
-    maths: [
-        { userId: "1", username: "MaxMustermann", color: "#EAB308", points: 1500 },
-        { userId: "2", username: "Anna99", color: "#06B6D4", points: 1100 },
-        { userId: "3", username: "Lukas_M", color: "#8B5CF6", points: 800 },
-        { userId: "4", username: "SophieK", color: "#10B981", points: 400 },
-        { userId: "5", username: "TimB", color: "#EC4899", points: 200 }
-    ],
-    english: [
-        { userId: "2", username: "Anna99", color: "#06B6D4", points: 1900 },
-        { userId: "4", username: "SophieK", color: "#10B981", points: 1200 },
-        { userId: "1", username: "MaxMustermann", color: "#EAB308", points: 700 },
-        { userId: "5", username: "TimB", color: "#EC4899", points: 500 },
-        { userId: "3", username: "Lukas_M", color: "#8B5CF6", points: 300 }
-    ]
-};
 
 const svg = document.getElementById("voronoi-map");
 const zoomLayer = document.getElementById("zoom-layer");
 const calloutLayer = document.getElementById("callout-layer");
+const emptyStateEl = document.getElementById("map-empty-state");
+const emptyTextEl = document.getElementById("map-empty-text");
+
 let transform = { x: 0, y: 0, k: 1 };
 let isDragging = false;
 let dragStart = { x: 0, y: 0 };
@@ -86,6 +76,14 @@ function seededRandom(seedString) {
     };
 }
 
+function subjectPhase(seedString) {
+    let h = 0;
+    for (let i = 0; i < seedString.length; i++) {
+        h = (h * 31 + seedString.charCodeAt(i)) % 360;
+    }
+    return (h * Math.PI) / 180;
+}
+
 function polygonArea(pts) {
     if (!pts || pts.length < 3) return 0;
     let area = 0;
@@ -116,7 +114,6 @@ function polygonCentroid(pts) {
     return [cx / (3 * area), cy / (3 * area)];
 }
 
-// Mittelpunkt des gesamten Gebiets eines Spielers (flächengewichtet über alle seine Kacheln)
 function getTerritoryCenter(ownedTiles) {
     let totalArea = 0;
     let sumX = 0;
@@ -201,7 +198,7 @@ function insetPolygon(pts, center, factor = 0.86) {
 
 function buildVoronoiArchipelago(players, subjectId) {
     const rng = seededRandom(subjectId);
-    const phase = subjectId === "maths" ? 0 : 1.7;
+    const phase = subjectPhase(subjectId);
 
     const cols = 14;
     const rows = 10;
@@ -374,7 +371,6 @@ function hideCallout() {
     calloutLayer.innerHTML = "";
 }
 
-// Dynamisches Namensfeld mit schwarzem Zeigestrich auf die Mitte des gesamten Gebiets des Spielers
 function showDynamicCallout(owner, ownedTiles) {
     const [worldCenterX, worldCenterY] = getTerritoryCenter(ownedTiles);
     const [tx, ty] = worldToSvgView(worldCenterX, worldCenterY);
@@ -414,25 +410,23 @@ async function renderSubjectMap(subjectId) {
     zoomLayer.innerHTML = "";
     hideCallout();
 
-    // Dynamischer Import: verhindert Absturz, falls Pluckeye Firebase blockiert
-    let rawPlayers = [];
+    let players = [];
     try {
-        const pointsModule = await import("/static/points.js");
-        rawPlayers = await pointsModule.loadSubjectMapData(subjectId);
-    } catch (_) {
-        rawPlayers = [];
+        players = await loadSubjectMapData(subjectId);
+    } catch (err) {
+        console.error("Fehler beim Laden der Firestore-Kartendaten:", err);
+        emptyTextEl.textContent = "Verbindung zu Firestore fehlgeschlagen (prüfe Pluckeye/Firestore-Regeln).";
+        emptyStateEl.classList.remove("hidden");
+        return;
     }
 
-    if (!rawPlayers || rawPlayers.length === 0) {
-        rawPlayers = SUBJECT_DATA[subjectId] || SUBJECT_DATA.maths;
+    if (!players || players.length === 0) {
+        emptyTextEl.textContent = `Noch keine Punkte in "${subjectId.toUpperCase()}" vergeben.`;
+        emptyStateEl.classList.remove("hidden");
+        return;
     }
 
-    const totalPoints = rawPlayers.reduce((s, p) => s + p.points, 0);
-    const players = rawPlayers.map((p, idx) => ({
-        ...p,
-        color: p.color || FALLBACK_COLORS[idx % FALLBACK_COLORS.length],
-        percentage: totalPoints > 0 ? (p.points / totalPoints) * 100 : 0
-    }));
+    emptyStateEl.classList.add("hidden");
 
     const tiles = buildVoronoiArchipelago(players, subjectId);
 
@@ -549,13 +543,43 @@ async function renderSubjectMap(subjectId) {
     zoomLayer.appendChild(graphGroup);
 }
 
-document.querySelectorAll("#subject-tabs .button").forEach(btn => {
-    btn.addEventListener("click", () => {
-        document.querySelectorAll("#subject-tabs .button").forEach(b => b.classList.remove("active-subject"));
-        btn.classList.add("active-subject");
-        renderSubjectMap(btn.dataset.subject);
+async function initSubjectTabs() {
+    const tabsContainer = document.getElementById("subject-tabs");
+    let subjects = [];
+
+    try {
+        subjects = await loadSubjects();
+    } catch (err) {
+        console.warn("Fächer konnten nicht aus Firestore geladen werden, nutze Standard-IDs:", err);
+    }
+
+    if (!subjects || subjects.length === 0) {
+        subjects = [
+            { id: "bv", name: "BV" },
+            { id: "english", name: "Englisch" },
+            { id: "german", name: "Deutsch" },
+            { id: "maths", name: "Mathe" },
+            { id: "physics", name: "Physik" },
+            { id: "ti", name: "TI" }
+        ];
+    }
+
+    tabsContainer.innerHTML = "";
+    subjects.forEach((subj, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "button" + (idx === 0 ? " active-subject" : "");
+        btn.dataset.subject = subj.id;
+        btn.textContent = subj.name;
+        btn.addEventListener("click", () => {
+            document.querySelectorAll("#subject-tabs .button").forEach(b => b.classList.remove("active-subject"));
+            btn.classList.add("active-subject");
+            renderSubjectMap(subj.id);
+        });
+        tabsContainer.appendChild(btn);
     });
-});
+
+    renderSubjectMap(subjects[0].id);
+}
 
 function openChallengeModal(player) {
     selectedOpponent = player;
@@ -576,4 +600,17 @@ document.getElementById("confirm-challenge-btn").addEventListener("click", () =>
     }
 });
 
-renderSubjectMap("maths");
+async function handleSeedTestData() {
+    try {
+        await seedTestStandings(currentSubject);
+        await renderSubjectMap(currentSubject);
+    } catch (err) {
+        console.error("Konnte Testdaten nicht in Firestore schreiben:", err);
+        alert("Schreiben in Firestore fehlgeschlagen – prüfe deine Firestore Security Rules (siehe Konsole).");
+    }
+}
+
+document.getElementById("seed-test-btn").addEventListener("click", handleSeedTestData);
+document.getElementById("empty-seed-btn").addEventListener("click", handleSeedTestData);
+
+initSubjectTabs();
