@@ -6,7 +6,7 @@ import {
     getDocs,
     writeBatch,
     increment
-} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const PLAYER_COLORS = ["#EAB308", "#06B6D4", "#8B5CF6", "#10B981", "#EC4899", "#F97316", "#38BDF8"];
 
@@ -47,21 +47,19 @@ export async function loadSubjects() {
  * Vergibt Punkte an einen Spieler in einem Fach und aktualisiert Karte + Gesamtstand.
  */
 export async function awardSubjectPoints(userId, subjectId, pointsEarned) {
-    const userSnap = await getDoc(doc(db, "users", userId));
-    if (!userSnap.exists()) {
-        throw new Error("Nutzerprofil in Firestore nicht gefunden!");
-    }
+    const userRef = doc(db, "users", userId);
+    const userSnap = await getDoc(userRef);
 
-    const userData = userSnap.data();
+    const userData = userSnap.exists() ? userSnap.data() : {};
     const displayName = userData.displayName || userData.username || userData.email?.split("@")[0] || "Spieler";
     const color = userData.color || colorForUserId(userId);
 
     const batch = writeBatch(db);
-    const userRef = doc(db, "users", userId);
     const subjectRef = doc(db, "subjects", subjectId);
     const standingRef = doc(db, "subjects", subjectId, "standings", userId);
 
     batch.set(userRef, {
+        displayName: displayName,
         points: increment(pointsEarned),
         color: color
     }, { merge: true });
@@ -125,7 +123,6 @@ export async function seedTestStandings(subjectId) {
     const batch = writeBatch(db);
     const subjectRef = doc(db, "subjects", subjectId);
 
-    // Echten User aus "users" auslesen, falls vorhanden
     const realUid = "TKqXYI13WtezLdcReiUe5OzfPAQ2";
     const realUserSnap = await getDoc(doc(db, "users", realUid));
     const realUser = realUserSnap.exists()

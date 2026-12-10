@@ -2,16 +2,89 @@
 <html lang="de">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, inital-scale=1.0">
-        <title>Eroberer 9000</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Eroberer 9000 – Profil</title>
+        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
         <script src="{{ url_for('static', filename='script.js') }}" defer></script>
         <script type="module" src="{{ url_for('static', filename='auth/auth.js') }}" defer></script>
+        <style>
+            .profile-section {
+                width: 92%;
+                max-width: 960px;
+                margin: 14px auto;
+                padding: 22px 26px;
+                box-sizing: border-box;
+            }
+
+            .profile-header-row {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 14px;
+                flex-wrap: wrap;
+            }
+
+            .profile-color-dot {
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                border: 2px solid #ffffff;
+                display: inline-block;
+            }
+
+            .stats-cards {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 14px;
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            .stat-card {
+                background-color: #471396;
+                padding: 16px 26px;
+                border-radius: 12pt;
+                min-width: 190px;
+                border: 1.5px solid #5b1bb8;
+            }
+
+            .stat-card h3 {
+                margin: 0 0 6px;
+                font-size: 0.92rem;
+                color: #FFCC00;
+            }
+
+            .stat-card p {
+                margin: 0;
+                font-size: 1.35rem;
+                font-weight: bold;
+                color: #ffffff;
+            }
+
+            .subject-breakdown {
+                width: 100%;
+                max-width: 680px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin-top: 14px;
+                text-align: left;
+            }
+
+            .subject-row {
+                background-color: #030017;
+                border: 1px solid #471396;
+                border-radius: 10pt;
+                padding: 10px 14px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+        </style>
     </head>
     <body>
-
-        
-
         <!-- Overlay backdrop for mobile when menu is open -->
         <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
@@ -23,23 +96,106 @@
             {% include 'header.html' %}
 
             <main class="content">
-                <div class="rectangle">
-                    <h1 id="user-profile">Profil</h1>
+                <div class="rectangle profile-section">
+                    <div class="profile-header-row">
+                        <span id="profile-color-dot" class="profile-color-dot" style="background-color: #EAB308;"></span>
+                        <h1 id="profile-display-name" style="margin: 0;">Profil</h1>
+                    </div>
+                    <p id="profile-email-sub" style="margin: 6px 0 0; color: #cbd5e1;">Bitte anmelden, um deine Statistiken zu sehen.</p>
                 </div>
-                <div class="rectangle">
+
+                <div class="rectangle profile-section">
                     <h2>Statistiken</h2>
-                    <div class="flexbox-container">
-                        <div class="brighter-rectangle">
-                            <h3>Points</h3>
-                            <p>Hello there</p>
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <h3>Gesamtpunkte</h3>
+                            <p id="stat-total-points">0</p>
                         </div>
-                        <div class="brighter-rectangle">
-                            <h3>Time spent</h3>
-                            <p>Too much</p>
+                        <div class="stat-card">
+                            <h3>Aktive Fächer</h3>
+                            <p id="stat-active-subjects">0</p>
                         </div>
+                        <div class="stat-card">
+                            <h3>Stärkstes Fach</h3>
+                            <p id="stat-best-subject">—</p>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 22px; color: #FFCC00;">Punkte nach Fach</h3>
+                    <div id="subject-breakdown" class="subject-breakdown">
+                        <div class="subject-row"><span>Lade Fachdaten...</span></div>
                     </div>
                 </div>
             </main>
         </div>
+
+        <script type="module">
+            import { auth, db } from "/static/auth/auth.js";
+            import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+            import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+            onAuthStateChanged(auth, async (user) => {
+                const nameEl = document.getElementById("profile-display-name");
+                const emailEl = document.getElementById("profile-email-sub");
+                const dotEl = document.getElementById("profile-color-dot");
+                const breakdownEl = document.getElementById("subject-breakdown");
+
+                if (!user) {
+                    nameEl.textContent = "Nicht angemeldet";
+                    emailEl.textContent = "Melde dich an, um deine erspielten Gebiete und Punkte zu sehen.";
+                    breakdownEl.innerHTML = `<div class="subject-row"><span>Keine Daten verfügbar.</span></div>`;
+                    return;
+                }
+
+                try {
+                    const userSnap = await getDoc(doc(db, "users", user.uid));
+                    const userData = userSnap.exists() ? userSnap.data() : {};
+
+                    const displayName = userData.displayName || user.displayName || user.email.split("@")[0];
+                    const color = userData.color || "#EAB308";
+
+                    nameEl.textContent = displayName;
+                    emailEl.textContent = user.email;
+                    dotEl.style.backgroundColor = color;
+
+                    const subjectsSnap = await getDocs(collection(db, "subjects"));
+                    let sumSubjectPoints = 0;
+                    let activeCount = 0;
+                    let bestSubject = { name: "—", points: 0 };
+                    const rows = [];
+
+                    for (const subjDoc of subjectsSnap.docs) {
+                        const subjName = subjDoc.data().name || subjDoc.id.toUpperCase();
+                        const standingSnap = await getDoc(doc(db, "subjects", subjDoc.id, "standings", user.uid));
+                        const pts = standingSnap.exists() ? (Number(standingSnap.data().points) || 0) : 0;
+
+                        sumSubjectPoints += pts;
+                        if (pts > 0) activeCount++;
+                        if (pts > bestSubject.points) {
+                            bestSubject = { name: subjName, points: pts };
+                        }
+
+                        rows.push({ name: subjName, points: pts });
+                    }
+
+                    const totalPoints = Math.max(Number(userData.points) || 0, sumSubjectPoints);
+                    document.getElementById("stat-total-points").textContent = `${totalPoints.toLocaleString("de-DE")} Pkt.`;
+                    document.getElementById("stat-active-subjects").textContent = `${activeCount} / ${rows.length}`;
+                    document.getElementById("stat-best-subject").textContent = bestSubject.points > 0 ? bestSubject.name : "—";
+
+                    breakdownEl.innerHTML = rows
+                        .sort((a, b) => b.points - a.points)
+                        .map((r) => `
+                            <div class="subject-row">
+                                <strong>${r.name}</strong>
+                                <span style="color: #FFCC00; font-weight: bold;">${r.points.toLocaleString("de-DE")} Punkte</span>
+                            </div>
+                        `)
+                        .join("");
+                } catch (err) {
+                    console.error("Fehler beim Laden des Profils:", err);
+                }
+            });
+        </script>
     </body>
 </html>

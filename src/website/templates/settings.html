@@ -2,11 +2,241 @@
 <html lang="de">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, inital-scale=1.0">
-        <title>Eroberer 9000</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Eroberer 9000 – Einstellungen</title>
+        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
         <script src="{{ url_for('static', filename='script.js') }}" defer></script>
         <script type="module" src="{{ url_for('static', filename='auth/auth.js') }}" defer></script>
+        <style>
+            .settings-section {
+                width: 92%;
+                max-width: 960px;
+                margin: 14px auto;
+                padding: 20px 26px;
+                box-sizing: border-box;
+            }
+
+            .settings-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 18px;
+                width: 92%;
+                max-width: 960px;
+                margin: 0 auto;
+            }
+
+            @media (max-width: 860px) {
+                .settings-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .settings-grid .rectangle {
+                width: 100%;
+                margin: 0;
+                padding: 22px 24px;
+                box-sizing: border-box;
+                justify-content: flex-start;
+            }
+
+            .form-group {
+                width: 100%;
+                max-width: 480px;
+                text-align: left;
+                margin: 10px 0;
+            }
+
+            .form-group label {
+                display: block;
+                font-size: 0.88rem;
+                color: #FFCC00;
+                font-weight: bold;
+                margin: 0 0 5px 2px;
+            }
+
+            .form-control {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 9px 12px;
+                border-radius: 10pt;
+                border: 1.5px solid #471396;
+                background-color: #030017;
+                color: whitesmoke;
+                font-family: inherit;
+                font-size: 0.92rem;
+                margin: 0;
+            }
+
+            .form-control:focus {
+                outline: none;
+                border-color: #FFCC00;
+            }
+
+            .color-picker-row {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-top: 6px;
+            }
+
+            .swatch-list {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .color-swatch {
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                border: 2px solid #030017;
+                outline: 2px solid transparent;
+                cursor: pointer;
+                transition: transform 0.12s ease, outline-color 0.15s ease;
+                padding: 0;
+            }
+
+            .color-swatch:hover {
+                transform: scale(1.1);
+            }
+
+            .color-swatch.is-selected {
+                outline-color: #FFCC00;
+                transform: scale(1.12);
+            }
+
+            .native-color-input {
+                width: 42px;
+                height: 34px;
+                padding: 2px;
+                border-radius: 8pt;
+                border: 1.5px solid #471396;
+                background-color: #030017;
+                cursor: pointer;
+                margin: 0;
+            }
+
+            .tile-preview-box {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                background-color: #030017;
+                border: 1.5px solid #471396;
+                border-radius: 10pt;
+                padding: 10px 14px;
+                margin-top: 10px;
+            }
+
+            .toggle-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                width: 100%;
+                max-width: 480px;
+                background-color: #030017;
+                border: 1.5px solid #471396;
+                border-radius: 10pt;
+                padding: 10px 14px;
+                margin: 8px 0;
+                box-sizing: border-box;
+                text-align: left;
+            }
+
+            .toggle-row span {
+                font-size: 0.9rem;
+                color: whitesmoke;
+            }
+
+            .toggle-row small {
+                display: block;
+                font-size: 0.78rem;
+                color: #94a3b8;
+                margin-top: 2px;
+            }
+
+            .toggle-checkbox {
+                width: 20px;
+                height: 20px;
+                accent-color: #FFCC00;
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+
+            .btn-gold {
+                background-color: #FFCC00;
+                color: #090040;
+                font-weight: bold;
+            }
+
+            .btn-gold:hover {
+                background-color: #ffe066;
+                color: #030017;
+            }
+
+            .badge-pill {
+                display: inline-block;
+                background-color: #471396;
+                color: #FFCC00;
+                padding: 4px 12px;
+                border-radius: 999px;
+                font-size: 0.82rem;
+                font-weight: bold;
+                margin: 4px;
+            }
+
+            .status-banner {
+                width: 100%;
+                max-width: 480px;
+                padding: 10px 14px;
+                border-radius: 10pt;
+                margin-top: 10px;
+                font-size: 0.88rem;
+                box-sizing: border-box;
+                text-align: left;
+            }
+
+            .status-success {
+                background-color: rgba(16, 185, 129, 0.18);
+                border: 1.5px solid #10B981;
+                color: #a7f3d0;
+            }
+
+            .status-error {
+                background-color: rgba(239, 68, 68, 0.18);
+                border: 1.5px solid #ef4444;
+                color: #fecaca;
+            }
+
+            .status-info {
+                background-color: rgba(255, 204, 0, 0.14);
+                border: 1.5px solid #FFCC00;
+                color: #fef08a;
+            }
+
+            .uid-box {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                width: 100%;
+                max-width: 480px;
+                background-color: #030017;
+                border: 1px solid #471396;
+                border-radius: 10pt;
+                padding: 8px 12px;
+                font-family: monospace;
+                font-size: 0.82rem;
+                color: #cbd5e1;
+                box-sizing: border-box;
+            }
+
+            .hidden {
+                display: none !important;
+            }
+        </style>
     </head>
     <body>
         <!-- Overlay backdrop for mobile when menu is open -->
@@ -20,14 +250,512 @@
             {% include 'header.html' %}
 
             <main class="content">
-                <div class="rectangle">
-                    <h1 id="user-profile">Einstellungen</h1>
+                <div class="rectangle settings-section">
+                    <h1 id="settings-title">Einstellungen</h1>
+                    <p style="margin: 4px 0 6px; color: #cbd5e1;">
+                        Passe dein Profil, deine Gebietsfarbe auf der Weltkarte, Lern-Optionen und deine Zugangsdaten an.
+                    </p>
+                    <div id="settings-auth-badge" class="badge-pill">Lade Kontodaten...</div>
                 </div>
-                <div class="rectangle">
-                    <h2>Bisher nichts zu sehen...</h2>
-                    <p>Schau später nochmal vorbei!</p>
+
+                <!-- Hinweis falls nicht angemeldet -->
+                <div id="not-logged-in-box" class="rectangle settings-section hidden">
+                    <h2>Nicht angemeldet</h2>
+                    <p>Bitte melde dich zuerst an, um deine Kontodaten und deine Kartenfarbe in Firestore zu bearbeiten.</p>
+                </div>
+
+                <div id="settings-main-grid" class="settings-grid">
+                    <!-- 1. PROFIL & WELTKARTE -->
+                    <div class="rectangle">
+                        <h2>Profil & Weltkarte</h2>
+                        <form id="profile-settings-form" style="width: 100%; max-width: 480px;">
+                            <div class="form-group">
+                                <label for="settings-username">Nutzername (Anzeigename auf der Karte):</label>
+                                <input type="text" id="settings-username" class="form-control" minlength="2" maxlength="24" placeholder="Dein Spielername" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Gebietsfarbe für die Weltkarte:</label>
+                                <div class="color-picker-row">
+                                    <div class="swatch-list" id="color-swatches"></div>
+                                    <input type="color" id="settings-color-picker" class="native-color-input" value="#EAB308" title="Eigene Farbe wählen">
+                                </div>
+
+                                <!-- Live-Vorschau der Kartenkachel -->
+                                <div class="tile-preview-box">
+                                    <svg width="56" height="56" viewBox="0 0 100 100">
+                                        <polygon id="preview-tile-base" points="50,6 92,30 82,84 22,88 8,36" fill="#b8860b" stroke="#030017" stroke-width="4" stroke-linejoin="round" />
+                                        <polygon id="preview-tile-bevel" points="50,14 84,34 76,78 26,81 15,39" fill="#EAB308" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linejoin="round" />
+                                        <circle cx="50" cy="49" r="5" fill="#ffffff" stroke="#090040" stroke-width="3" />
+                                    </svg>
+                                    <div style="text-align: left;">
+                                        <strong id="preview-player-label" style="color: #ffffff; font-size: 0.95rem;">Spielername</strong>
+                                        <div id="preview-color-hex" style="color: #FFCC00; font-size: 0.82rem; font-family: monospace;">#EAB308</div>
+                                        <small style="color: #94a3b8; font-size: 0.78rem;">Vorschau deiner Gebiets-Kachel</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="toggle-row">
+                                <div>
+                                    <span>Herausforderungen erlauben</span>
+                                    <small>Andere Spieler dürfen deine Gebiete auf der Karte angreifen</small>
+                                </div>
+                                <input type="checkbox" id="settings-allow-challenges" class="toggle-checkbox" checked>
+                            </div>
+
+                            <button type="submit" class="button btn-gold">Profil & Karte speichern</button>
+                        </form>
+                        <div id="profile-status" class="status-banner hidden"></div>
+                    </div>
+
+                    <!-- 2. LERN- & SPIEL-PRÄFERENZEN -->
+                    <div class="rectangle">
+                        <h2>Training & Spiel-Optionen</h2>
+                        <form id="preferences-form" style="width: 100%; max-width: 480px;">
+                            <div class="form-group">
+                                <label for="settings-default-subject">Standard-Fach:</label>
+                                <select id="settings-default-subject" class="form-control">
+                                    <option value="bv">BV</option>
+                                    <option value="english">Englisch</option>
+                                    <option value="german">Deutsch</option>
+                                    <option value="maths">Mathe</option>
+                                    <option value="physics">Physik</option>
+                                    <option value="ti">TI / Informatik</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="settings-quiz-length">Aufgaben pro Trainingsrunde:</label>
+                                <select id="settings-quiz-length" class="form-control">
+                                    <option value="5">5 Aufgaben (Schnellrunde)</option>
+                                    <option value="10" selected>10 Aufgaben (Standard)</option>
+                                    <option value="15">15 Aufgaben (Intensiv)</option>
+                                    <option value="20">20 Aufgaben (Marathon)</option>
+                                </select>
+                            </div>
+
+                            <div class="toggle-row">
+                                <div>
+                                    <span>Lösungserklärungen anzeigen</span>
+                                    <small>Begründung direkt nach jeder Quiz-Antwort einblenden</small>
+                                </div>
+                                <input type="checkbox" id="settings-show-explanations" class="toggle-checkbox" checked>
+                            </div>
+
+                            <button type="submit" class="button btn-gold">Lern-Optionen speichern</button>
+                        </form>
+                        <div id="preferences-status" class="status-banner hidden"></div>
+
+                        <hr style="width: 90%; border-color: #471396; margin: 16px 0 10px;">
+
+                        <div class="form-group" style="margin-bottom: 4px;">
+                            <label>Deine Firestore User-ID:</label>
+                            <div class="uid-box">
+                                <span id="settings-uid-text">—</span>
+                                <button type="button" id="copy-uid-btn" class="button" style="margin: 0; padding: 4px 10px; font-size: 0.8rem;">Kopieren</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. KONTO & SICHERHEIT (E-MAIL & PASSWORT) -->
+                <div id="security-section" class="rectangle settings-section">
+                    <h2>Konto & Sicherheit (E-Mail & Passwort)</h2>
+                    <p style="margin: 0 0 12px; color: #cbd5e1; font-size: 0.9rem; max-width: 680px;">
+                        Aus Sicherheitsgründen musst du für Änderungen an E-Mail oder Passwort einmal dein aktuelles Passwort bestätigen.
+                    </p>
+
+                    <div class="form-group">
+                        <label for="security-current-password">Aktuelles Passwort (zur Bestätigung):</label>
+                        <input type="password" id="security-current-password" class="form-control" placeholder="Dein aktuelles Passwort">
+                    </div>
+
+                    <div class="settings-grid" style="width: 100%; max-width: 880px; margin-top: 8px;">
+                        <!-- E-Mail ändern -->
+                        <div class="rectangle" style="background-color: #030017; border: 1.5px solid #471396;">
+                            <h3 style="margin-top: 0;">E-Mail-Adresse ändern</h3>
+                            <div class="form-group">
+                                <label for="security-new-email">Neue E-Mail-Adresse:</label>
+                                <input type="email" id="security-new-email" class="form-control" placeholder="neue.mail@beispiel.de">
+                            </div>
+                            <button type="button" id="update-email-btn" class="button btn-gold">E-Mail aktualisieren</button>
+                        </div>
+
+                        <!-- Passwort ändern -->
+                        <div class="rectangle" style="background-color: #030017; border: 1.5px solid #471396;">
+                            <h3 style="margin-top: 0;">Passwort ändern</h3>
+                            <div class="form-group">
+                                <label for="security-new-password">Neues Passwort (mind. 6 Zeichen):</label>
+                                <input type="password" id="security-new-password" class="form-control" placeholder="Neues Passwort">
+                            </div>
+                            <div class="form-group">
+                                <label for="security-confirm-password">Neues Passwort wiederholen:</label>
+                                <input type="password" id="security-confirm-password" class="form-control" placeholder="Passwort bestätigen">
+                            </div>
+                            <button type="button" id="update-password-btn" class="button btn-gold">Passwort ändern</button>
+                        </div>
+                    </div>
+
+                    <div id="security-status" class="status-banner hidden" style="max-width: 680px;"></div>
                 </div>
             </main>
         </div>
+
+        <script type="module">
+            import { auth, db } from "/static/auth/auth.js";
+            import {
+                onAuthStateChanged,
+                updateProfile,
+                updatePassword,
+                verifyBeforeUpdateEmail,
+                updateEmail,
+                EmailAuthProvider,
+                reauthenticateWithCredential
+            } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+            import {
+                doc,
+                getDoc,
+                setDoc,
+                collection,
+                getDocs,
+                writeBatch
+            } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+            const PRESET_COLORS = [
+                "#EAB308", // Gold
+                "#06B6D4", // Cyan
+                "#8B5CF6", // Violett
+                "#10B981", // Smaragd
+                "#EC4899", // Pink
+                "#F97316", // Orange
+                "#38BDF8", // Eisblau
+                "#EF4444"  // Rubinrot
+            ];
+
+            const PREFS_STORAGE_KEY = "eroberer9000_user_prefs_v1";
+            let activeUser = null;
+
+            function showBanner(el, message, type = "info") {
+                el.textContent = message;
+                el.className = `status-banner status-${type}`;
+                el.classList.remove("hidden");
+            }
+
+            function adjustColor(hex, amount) {
+                const cleanHex = hex && hex.startsWith("#") ? hex.slice(1) : "EAB308";
+                const num = parseInt(cleanHex, 16);
+                const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+                const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+                const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+                return `rgb(${r}, ${g}, ${b})`;
+            }
+
+            function translateFirebaseError(err) {
+                const code = err?.code || "";
+                if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
+                    return "Das eingegebene aktuelle Passwort ist nicht korrekt.";
+                }
+                if (code === "auth/weak-password") {
+                    return "Das neue Passwort muss mindestens 6 Zeichen lang sein.";
+                }
+                if (code === "auth/email-already-in-use") {
+                    return "Diese E-Mail-Adresse wird bereits verwendet.";
+                }
+                if (code === "auth/invalid-email") {
+                    return "Bitte gib eine gültige E-Mail-Adresse ein.";
+                }
+                if (code === "auth/requires-recent-login") {
+                    return "Bitte gib oben dein aktuelles Passwort ein, um die Änderung zu bestätigen.";
+                }
+                return err?.message || "Unbekannter Fehler.";
+            }
+
+            // =========================================================================
+            // 1. FARBAUSWAHL & LIVE-KACHELVORSCHAU
+            // =========================================================================
+            const swatchesContainer = document.getElementById("color-swatches");
+            const colorPicker = document.getElementById("settings-color-picker");
+            const usernameInput = document.getElementById("settings-username");
+
+            function updateTilePreview(hexColor) {
+                const upperHex = hexColor.toUpperCase();
+                colorPicker.value = hexColor;
+                document.getElementById("preview-tile-base").setAttribute("fill", adjustColor(hexColor, -35));
+                document.getElementById("preview-tile-bevel").setAttribute("fill", hexColor);
+                document.getElementById("preview-color-hex").textContent = upperHex;
+                document.getElementById("preview-player-label").textContent = usernameInput.value.trim() || "Spielername";
+
+                swatchesContainer.querySelectorAll(".color-swatch").forEach((btn) => {
+                    btn.classList.toggle("is-selected", btn.dataset.color.toUpperCase() === upperHex);
+                });
+            }
+
+            PRESET_COLORS.forEach((hex) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "color-swatch";
+                btn.style.backgroundColor = hex;
+                btn.dataset.color = hex;
+                btn.title = hex;
+                btn.addEventListener("click", () => updateTilePreview(hex));
+                swatchesContainer.appendChild(btn);
+            });
+
+            colorPicker.addEventListener("input", (e) => updateTilePreview(e.target.value));
+            usernameInput.addEventListener("input", () => updateTilePreview(colorPicker.value));
+
+            // =========================================================================
+            // 2. DATEN AUS FIRESTORE LADEN
+            // =========================================================================
+            async function loadSubjectsIntoDropdown() {
+                const select = document.getElementById("settings-default-subject");
+                try {
+                    const snap = await getDocs(collection(db, "subjects"));
+                    if (!snap.empty) {
+                        select.innerHTML = "";
+                        snap.forEach((docSnap) => {
+                            const opt = document.createElement("option");
+                            opt.value = docSnap.id;
+                            opt.textContent = docSnap.data().name || docSnap.id.toUpperCase();
+                            select.appendChild(opt);
+                        });
+                    }
+                } catch (_) {}
+            }
+
+            async function loadUserSettings(user) {
+                document.getElementById("settings-uid-text").textContent = user.uid;
+                document.getElementById("security-new-email").value = user.email || "";
+
+                await loadSubjectsIntoDropdown();
+
+                try {
+                    const userSnap = await getDoc(doc(db, "users", user.uid));
+                    const data = userSnap.exists() ? userSnap.data() : {};
+
+                    const currentName = data.displayName || user.displayName || user.email?.split("@")[0] || "";
+                    const currentColor = data.color || "#EAB308";
+
+                    usernameInput.value = currentName;
+                    updateTilePreview(currentColor);
+
+                    document.getElementById("settings-allow-challenges").checked = data.allowChallenges !== false;
+
+                    const prefs = data.preferences || JSON.parse(localStorage.getItem(PREFS_STORAGE_KEY) || "{}");
+                    if (prefs.defaultSubject) {
+                        document.getElementById("settings-default-subject").value = prefs.defaultSubject;
+                    }
+                    if (prefs.quizLength) {
+                        document.getElementById("settings-quiz-length").value = String(prefs.quizLength);
+                    }
+                    document.getElementById("settings-show-explanations").checked = prefs.showExplanations !== false;
+                } catch (err) {
+                    console.error("Fehler beim Laden der Benutzereinstellungen:", err);
+                }
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                activeUser = user;
+                const badge = document.getElementById("settings-auth-badge");
+                const notLoggedBox = document.getElementById("not-logged-in-box");
+                const mainGrid = document.getElementById("settings-main-grid");
+                const secSection = document.getElementById("security-section");
+
+                if (user) {
+                    badge.textContent = `Angemeldet als ${user.displayName || user.email}`;
+                    notLoggedBox.classList.add("hidden");
+                    mainGrid.classList.remove("hidden");
+                    secSection.classList.remove("hidden");
+                    loadUserSettings(user);
+                } else {
+                    badge.textContent = "Nicht angemeldet";
+                    notLoggedBox.classList.remove("hidden");
+                    mainGrid.classList.add("hidden");
+                    secSection.classList.add("hidden");
+                }
+            });
+
+            // =========================================================================
+            // 3. PROFIL & KARTENFARBE SPEICHERN (inkl. Sync in alle Fach-Standings)
+            // =========================================================================
+            document.getElementById("profile-settings-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                if (!activeUser) return;
+
+                const newUsername = usernameInput.value.trim();
+                const newColor = colorPicker.value;
+                const allowChallenges = document.getElementById("settings-allow-challenges").checked;
+                const statusEl = document.getElementById("profile-status");
+
+                if (newUsername.length < 2) {
+                    showBanner(statusEl, "Der Nutzername muss mindestens 2 Zeichen lang sein.", "error");
+                    return;
+                }
+
+                try {
+                    // 1. Firebase Auth Profil aktualisieren
+                    await updateProfile(activeUser, { displayName: newUsername });
+
+                    // 2. Hauptdokument users/{uid} + alle bestehenden Fach-Standings per Batch aktualisieren
+                    const batch = writeBatch(db);
+                    const userRef = doc(db, "users", activeUser.uid);
+
+                    batch.set(userRef, {
+                        displayName: newUsername,
+                        color: newColor,
+                        allowChallenges: allowChallenges,
+                        email: activeUser.email
+                    }, { merge: true });
+
+                    const subjectsSnap = await getDocs(collection(db, "subjects"));
+                    for (const subjDoc of subjectsSnap.docs) {
+                        const standingRef = doc(db, "subjects", subjDoc.id, "standings", activeUser.uid);
+                        const standingSnap = await getDoc(standingRef);
+                        if (standingSnap.exists()) {
+                            batch.update(standingRef, {
+                                displayName: newUsername,
+                                color: newColor
+                            });
+                        }
+                    }
+
+                    await batch.commit();
+
+                    // Header oben rechts direkt aktualisieren
+                    const userEmailSpan = document.getElementById("user-email");
+                    if (userEmailSpan) userEmailSpan.innerText = newUsername;
+                    document.getElementById("settings-auth-badge").textContent = `Angemeldet als ${newUsername}`;
+
+                    showBanner(
+                        statusEl,
+                        `Gespeichert! Dein Name „${newUsername}“ und deine Farbe (${newColor.toUpperCase()}) sind jetzt auf allen Karten aktiv.`,
+                        "success"
+                    );
+                } catch (err) {
+                    console.error("Fehler beim Speichern des Profils:", err);
+                    showBanner(statusEl, `Speichern fehlgeschlagen: ${translateFirebaseError(err)}`, "error");
+                }
+            });
+
+            // =========================================================================
+            // 4. LERN- & SPIEL-PRÄFERENZEN SPEICHERN
+            // =========================================================================
+            document.getElementById("preferences-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                if (!activeUser) return;
+
+                const statusEl = document.getElementById("preferences-status");
+                const prefs = {
+                    defaultSubject: document.getElementById("settings-default-subject").value,
+                    quizLength: Number(document.getElementById("settings-quiz-length").value) || 10,
+                    showExplanations: document.getElementById("settings-show-explanations").checked
+                };
+
+                localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs));
+
+                try {
+                    await setDoc(doc(db, "users", activeUser.uid), {
+                        preferences: prefs
+                    }, { merge: true });
+
+                    showBanner(statusEl, "Deine Lern-Optionen wurden gespeichert!", "success");
+                } catch (err) {
+                    showBanner(statusEl, `Lokal gespeichert, Firestore-Fehler: ${err.message}`, "error");
+                }
+            });
+
+            document.getElementById("copy-uid-btn").addEventListener("click", () => {
+                const uid = document.getElementById("settings-uid-text").textContent;
+                if (uid && uid !== "—") {
+                    navigator.clipboard?.writeText(uid);
+                    document.getElementById("copy-uid-btn").textContent = "Kopiert!";
+                    setTimeout(() => {
+                        document.getElementById("copy-uid-btn").textContent = "Kopieren";
+                    }, 1500);
+                }
+            });
+
+            // =========================================================================
+            // 5. E-MAIL & PASSWORT ÄNDERN (MIT RE-AUTHENTIFIZIERUNG)
+            // =========================================================================
+            async function reauthenticateCurrentUser() {
+                const currentPwd = document.getElementById("security-current-password").value;
+                if (!currentPwd) {
+                    throw { code: "auth/requires-recent-login" };
+                }
+                const credential = EmailAuthProvider.credential(activeUser.email, currentPwd);
+                await reauthenticateWithCredential(activeUser, credential);
+            }
+
+            document.getElementById("update-email-btn").addEventListener("click", async () => {
+                if (!activeUser) return;
+                const statusEl = document.getElementById("security-status");
+                const newEmail = document.getElementById("security-new-email").value.trim();
+
+                if (!newEmail || newEmail === activeUser.email) {
+                    showBanner(statusEl, "Bitte gib eine neue, abweichende E-Mail-Adresse ein.", "error");
+                    return;
+                }
+
+                try {
+                    await reauthenticateCurrentUser();
+
+                    try {
+                        await verifyBeforeUpdateEmail(activeUser, newEmail);
+                        await setDoc(doc(db, "users", activeUser.uid), { pendingEmail: newEmail }, { merge: true });
+                        showBanner(
+                            statusEl,
+                            `Bestätigungs-E-Mail an ${newEmail} gesendet! Öffne den Link in deinem Postfach, um die neue E-Mail-Adresse abzuschließen.`,
+                            "success"
+                        );
+                    } catch (verifyErr) {
+                        if (verifyErr?.code === "auth/operation-not-allowed") {
+                            await updateEmail(activeUser, newEmail);
+                            await setDoc(doc(db, "users", activeUser.uid), { email: newEmail }, { merge: true });
+                            showBanner(statusEl, `E-Mail-Adresse erfolgreich auf ${newEmail} geändert!`, "success");
+                        } else {
+                            throw verifyErr;
+                        }
+                    }
+
+                    document.getElementById("security-current-password").value = "";
+                } catch (err) {
+                    console.error("Fehler beim Ändern der E-Mail:", err);
+                    showBanner(statusEl, translateFirebaseError(err), "error");
+                }
+            });
+
+            document.getElementById("update-password-btn").addEventListener("click", async () => {
+                if (!activeUser) return;
+                const statusEl = document.getElementById("security-status");
+                const newPwd = document.getElementById("security-new-password").value;
+                const confirmPwd = document.getElementById("security-confirm-password").value;
+
+                if (newPwd.length < 6) {
+                    showBanner(statusEl, "Das neue Passwort muss mindestens 6 Zeichen lang sein.", "error");
+                    return;
+                }
+
+                if (newPwd !== confirmPwd) {
+                    showBanner(statusEl, "Die beiden neuen Passwörter stimmen nicht überein.", "error");
+                    return;
+                }
+
+                try {
+                    await reauthenticateCurrentUser();
+                    await updatePassword(activeUser, newPwd);
+
+                    document.getElementById("security-current-password").value = "";
+                    document.getElementById("security-new-password").value = "";
+                    document.getElementById("security-confirm-password").value = "";
+
+                    showBanner(statusEl, "Dein Passwort wurde erfolgreich geändert!", "success");
+                } catch (err) {
+                    console.error("Fehler beim Ändern des Passworts:", err);
+                    showBanner(statusEl, translateFirebaseError(err), "error");
+                }
+            });
+        </script>
     </body>
 </html>

@@ -633,7 +633,7 @@
 
             async function getFirestoreContext() {
                 const authMod = await import("/static/auth/auth.js");
-                const firestoreMod = await import("https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js");
+                const firestoreMod = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
                 return {
                     db: authMod.db,
                     auth: authMod.auth,
