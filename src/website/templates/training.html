@@ -2,16 +2,334 @@
 <html lang="de">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, inital-scale=1.0">
-        <title>Eroberer 9000</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Eroberer 9000 – Training</title>
+        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
         <script src="{{ url_for('static', filename='script.js') }}" defer></script>
         <script type="module" src="{{ url_for('static', filename='auth/auth.js') }}" defer></script>
+        <style>
+            .training-section {
+                width: 92%;
+                max-width: 960px;
+                margin: 14px auto;
+                padding: 20px 26px;
+                box-sizing: border-box;
+            }
+
+            .training-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 18px;
+                width: 92%;
+                max-width: 960px;
+                margin: 0 auto;
+            }
+
+            @media (max-width: 860px) {
+                .training-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .training-grid .rectangle {
+                width: 100%;
+                margin: 0;
+                padding: 20px 22px;
+                box-sizing: border-box;
+                justify-content: flex-start;
+            }
+
+            .form-group {
+                width: 100%;
+                max-width: 520px;
+                text-align: left;
+                margin: 8px 0;
+            }
+
+            .form-group label {
+                display: block;
+                font-size: 0.88rem;
+                color: #FFCC00;
+                font-weight: bold;
+                margin: 0 0 4px 2px;
+            }
+
+            .form-control {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 9px 12px;
+                border-radius: 10pt;
+                border: 1.5px solid #471396;
+                background-color: #030017;
+                color: whitesmoke;
+                font-family: inherit;
+                font-size: 0.92rem;
+                margin: 0;
+            }
+
+            .form-control:focus {
+                outline: none;
+                border-color: #FFCC00;
+            }
+
+            textarea.form-control {
+                min-height: 130px;
+                resize: vertical;
+                line-height: 1.45;
+            }
+
+            .answers-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                width: 100%;
+                max-width: 520px;
+                margin-top: 6px;
+            }
+
+            @media (max-width: 560px) {
+                .answers-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .input-correct {
+                border-color: #10B981 !important;
+            }
+
+            .input-wrong {
+                border-color: #EC4899 !important;
+            }
+
+            .badge-pill {
+                display: inline-block;
+                background-color: #471396;
+                color: #FFCC00;
+                padding: 4px 12px;
+                border-radius: 999px;
+                font-size: 0.82rem;
+                font-weight: bold;
+                margin: 4px;
+            }
+
+            .status-banner {
+                width: 100%;
+                max-width: 680px;
+                padding: 10px 14px;
+                border-radius: 10pt;
+                margin-top: 10px;
+                font-size: 0.9rem;
+                box-sizing: border-box;
+            }
+
+            .status-success {
+                background-color: rgba(16, 185, 129, 0.18);
+                border: 1.5px solid #10B981;
+                color: #a7f3d0;
+            }
+
+            .status-error {
+                background-color: rgba(239, 68, 68, 0.18);
+                border: 1.5px solid #ef4444;
+                color: #fecaca;
+            }
+
+            .status-info {
+                background-color: rgba(255, 204, 0, 0.14);
+                border: 1.5px solid #FFCC00;
+                color: #fef08a;
+            }
+
+            /* Quiz-Box */
+            .quiz-card {
+                width: 100%;
+                max-width: 680px;
+                background-color: #030017;
+                border: 2px solid #471396;
+                border-radius: 12pt;
+                padding: 20px;
+                margin-top: 14px;
+                box-sizing: border-box;
+            }
+
+            .quiz-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 12px;
+                font-size: 0.88rem;
+                color: #cbd5e1;
+            }
+
+            .quiz-question-text {
+                font-size: 1.12rem;
+                font-weight: bold;
+                line-height: 1.5;
+                margin: 12px 0 16px;
+                color: #ffffff;
+            }
+
+            .quiz-options-list {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                width: 100%;
+            }
+
+            @media (max-width: 600px) {
+                .quiz-options-list {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .quiz-option-btn {
+                background-color: #471396;
+                color: aliceblue;
+                border: 2px solid transparent;
+                border-radius: 10pt;
+                padding: 12px 14px;
+                font-size: 0.94rem;
+                cursor: pointer;
+                text-align: left;
+                transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+            }
+
+            .quiz-option-btn:hover:not(:disabled) {
+                background-color: #5b1bb8;
+                border-color: #FFCC00;
+                transform: translateY(-1px);
+            }
+
+            .quiz-option-btn:disabled {
+                cursor: default;
+            }
+
+            .quiz-option-btn.opt-correct {
+                background-color: #065f46 !important;
+                border-color: #10B981 !important;
+                color: #ffffff !important;
+                font-weight: bold;
+            }
+
+            .quiz-option-btn.opt-wrong {
+                background-color: #7f1d1d !important;
+                border-color: #ef4444 !important;
+                color: #ffffff !important;
+            }
+
+            /* Generierte Aufgaben Vorschau */
+            .generated-preview-list {
+                width: 100%;
+                max-width: 860px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                margin-top: 14px;
+                text-align: left;
+            }
+
+            .preview-task-card {
+                background-color: #030017;
+                border: 1.5px solid #471396;
+                border-radius: 10pt;
+                padding: 14px 16px;
+            }
+
+            .preview-task-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 8px;
+            }
+
+            .preview-type-tag {
+                font-size: 0.78rem;
+                background-color: #1a0066;
+                color: #FFCC00;
+                padding: 3px 10px;
+                border-radius: 999px;
+                border: 1px solid #471396;
+            }
+
+            .btn-danger-small {
+                background-color: #7f1d1d;
+                color: #fecaca;
+                border: none;
+                border-radius: 8pt;
+                padding: 4px 10px;
+                cursor: pointer;
+                font-size: 0.8rem;
+            }
+
+            .btn-danger-small:hover {
+                background-color: #dc2626;
+                color: #ffffff;
+            }
+
+            .btn-gold {
+                background-color: #FFCC00;
+                color: #090040;
+                font-weight: bold;
+            }
+
+            .btn-gold:hover {
+                background-color: #ffe066;
+                color: #030017;
+            }
+
+            .preview-options-mini {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                margin-top: 8px;
+                font-size: 0.85rem;
+            }
+
+            @media (max-width: 600px) {
+                .preview-options-mini {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .mini-opt {
+                padding: 6px 10px;
+                border-radius: 8pt;
+                background-color: #090040;
+                border: 1px solid #2e1065;
+            }
+
+            .mini-opt.is-right {
+                border-color: #10B981;
+                color: #6ee7b7;
+                font-weight: bold;
+            }
+
+            .ocr-raw-box {
+                width: 100%;
+                max-width: 860px;
+                background: #030017;
+                color: #cbd5e1;
+                border: 1px solid #471396;
+                padding: 12px;
+                white-space: pre-wrap;
+                border-radius: 8pt;
+                text-align: left;
+                font-size: 0.85rem;
+                max-height: 180px;
+                overflow-y: auto;
+                box-sizing: border-box;
+            }
+
+            .hidden {
+                display: none !important;
+            }
+        </style>
     </head>
     <body>
-
-        
-
         <!-- Overlay backdrop for mobile when menu is open -->
         <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
@@ -23,55 +341,1123 @@
             {% include 'header.html' %}
 
             <main class="content">
-                <div class="rectangle">
+                <div class="rectangle training-section">
                     <h1>Training</h1>
+                    <p style="margin: 4px 0 0; color: #cbd5e1;">
+                        Löse Aufgaben, erstelle eigene Fragen oder verwandle gescannte Dokumente automatisch in sinnvolle Lernaufgaben.
+                    </p>
                 </div>
-                <div class="rectangle">
-                    <h2>Übung</h2>
-                    <form method="post" action="/api/choose_subject">
-                        <label>Fach:</label>
-                        <select name="subject" id="subject_select">
-                            <option value="it">Informatik</option>
-                            <option value="maths">Mathe</option>
-                            <option value="english">Englisch</option>
-                            <option value="bv">BV</option>
-                            <option value="physics">Physik</option>
-                            <option value="german">Deutsch</option>
-                        </select><br>
-                        <button type="submit" class="button">Gib mir Aufgaben!</button>
+
+                <!-- 1. ÜBUNGSMODUS / QUIZ -->
+                <div class="rectangle training-section">
+                    <h2>Übung starten</h2>
+                    <form id="start-quiz-form" method="post" action="/api/choose_subject" style="width: 100%; max-width: 460px;">
+                        <div class="form-group">
+                            <label for="subject_select">Fach auswählen:</label>
+                            <select name="subject" id="subject_select" class="form-control subject-dropdown">
+                                <option value="ti">TI / Informatik</option>
+                                <option value="maths">Mathe</option>
+                                <option value="english">Englisch</option>
+                                <option value="bv">BV</option>
+                                <option value="physics">Physik</option>
+                                <option value="german">Deutsch</option>
+                            </select>
+                        </div>
+                        <div id="subject-task-counter" class="badge-pill">Verfügbare Aufgaben werden geladen...</div><br>
+                        <button type="submit" class="button btn-gold">Gib mir Aufgaben!</button>
                     </form>
 
-                    {% if results %}
-                        <hr>
-                        <h3>Results</h3>
-                        {% for text in results %}
-                            <pre style="background: #f4f4f4; color: #333333; padding: 15px; white-space: pre-wrap; border-radius: 4px;">{{ text }}</pre>
-                        {% endfor %}
-                    {% endif %}
-                </div>
-                <div class="rectangle">
-                    <h2>Aufgaben generieren</h2>
-                     <form enctype="multipart/form-data" method="post" action="/api/file_upload">
-                        <label>Datei hochladen</label><br>
-                        <input type="file" id="training_file_input" name="training_file" required><br>
-                        <button class="button" type="submit">Hochladen</button>
-                    </form>
+                    <div id="quiz-status" class="status-banner status-info hidden"></div>
 
-                </div>
-                <div class="rectangle">
-                    <h2>Probeaufgabe</h2>
-                    <button class="button" id="trial" onclick="showTask()">Versuchs mal!</button>
-                    <div id="quiz-container" style="display: none;">
-                        <p>Was ist das Ergebnis von 1+1?</p>
-                        <div id="answer-options">
-                            <button class="option-button" onclick="checkAnswer(1)">1</button>
-                            <button class="option-button" onclick="checkAnswer(2)">2</button>
-                            <button class="option-button" onclick="checkAnswer(3)">3</button>
-                            <button class="option-button" onclick="checkAnswer(4)">4</button>
+                    <!-- Interaktiver Quiz-Player -->
+                    <div id="active-quiz-box" class="quiz-card hidden">
+                        <div class="quiz-header">
+                            <span id="quiz-progress">Frage 1 / 5</span>
+                            <span id="quiz-source-tag" class="preview-type-tag">Fach</span>
+                            <span id="quiz-score-live">Punkte: 0</span>
+                        </div>
+                        <div id="quiz-question" class="quiz-question-text"></div>
+                        <div id="quiz-options" class="quiz-options-list"></div>
+                        <div id="quiz-explanation" class="status-banner status-info hidden" style="text-align: left;"></div>
+                        <div style="margin-top: 14px;">
+                            <button type="button" id="next-question-btn" class="button btn-gold hidden">Nächste Frage</button>
+                            <button type="button" id="quit-quiz-btn" class="button">Beenden</button>
                         </div>
                     </div>
                 </div>
+
+                <!-- 2. AUFGABEN VON HAND ERSTELLEN & AUTOMATISCH AUS TEXT/DOKUMENT GENERIEREN -->
+                <div class="training-grid">
+                    <!-- LINKS: Aufgaben von Hand erstellen -->
+                    <div class="rectangle">
+                        <h2>Aufgabe von Hand erstellen</h2>
+                        <form id="manual-task-form" style="width: 100%;">
+                            <div class="form-group">
+                                <label for="manual-subject">Fach:</label>
+                                <select id="manual-subject" class="form-control subject-dropdown">
+                                    <option value="ti">TI / Informatik</option>
+                                    <option value="maths">Mathe</option>
+                                    <option value="english">Englisch</option>
+                                    <option value="bv">BV</option>
+                                    <option value="physics">Physik</option>
+                                    <option value="german">Deutsch</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="manual-question">Frage / Aufgabenstellung:</label>
+                                <input type="text" id="manual-question" class="form-control" placeholder="z. B. Welche Einheit hat der elektrische Widerstand?" required>
+                            </div>
+
+                            <div class="answers-grid">
+                                <div class="form-group" style="margin: 0;">
+                                    <label for="manual-correct" style="color: #6ee7b7;">Richtige Antwort:</label>
+                                    <input type="text" id="manual-correct" class="form-control input-correct" placeholder="z. B. Ohm (Ω)" required>
+                                </div>
+                                <div class="form-group" style="margin: 0;">
+                                    <label for="manual-wrong-1" style="color: #f9a8d4;">Falsche Antwort 1:</label>
+                                    <input type="text" id="manual-wrong-1" class="form-control input-wrong" placeholder="z. B. Volt (V)" required>
+                                </div>
+                                <div class="form-group" style="margin: 0;">
+                                    <label for="manual-wrong-2" style="color: #f9a8d4;">Falsche Antwort 2:</label>
+                                    <input type="text" id="manual-wrong-2" class="form-control input-wrong" placeholder="z. B. Ampere (A)" required>
+                                </div>
+                                <div class="form-group" style="margin: 0;">
+                                    <label for="manual-wrong-3" style="color: #f9a8d4;">Falsche Antwort 3:</label>
+                                    <input type="text" id="manual-wrong-3" class="form-control input-wrong" placeholder="z. B. Watt (W)" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="manual-explanation">Erklärung (optional):</label>
+                                <input type="text" id="manual-explanation" class="form-control" placeholder="Kurze Begründung für die Lösung">
+                            </div>
+
+                            <button type="submit" class="button btn-gold">Aufgabe speichern</button>
+                        </form>
+                        <div id="manual-status" class="status-banner hidden"></div>
+                    </div>
+
+                    <!-- RECHTS: Dokument / Bild hochladen & Text-zu-Aufgaben-Algorithmus -->
+                    <div class="rectangle">
+                        <h2>Dokument & Text → Aufgaben</h2>
+
+                        <!-- Bestehender OCR-Upload (/api/file_upload) -->
+                        <form id="ocr-upload-form" enctype="multipart/form-data" method="post" action="/api/file_upload" style="width: 100%; max-width: 520px;">
+                            <div class="form-group">
+                                <label for="training_file_input">1. Bild oder PDF per OCR auslesen:</label>
+                                <input type="file" id="training_file_input" name="training_file" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv" required>
+                            </div>
+                            <button class="button" type="submit">Datei hochladen & Text erkennen</button>
+                        </form>
+
+                        <hr style="width: 90%; border-color: #471396; margin: 10px 0;">
+
+                        <!-- Universeller Algorithmus auf erkanntem oder eingefügtem Text -->
+                        <div style="width: 100%; max-width: 520px;">
+                            <div class="form-group">
+                                <label for="gen-subject">Ziel-Fach für generierte Aufgaben:</label>
+                                <select id="gen-subject" class="form-control subject-dropdown">
+                                    <option value="ti">TI / Informatik</option>
+                                    <option value="maths">Mathe</option>
+                                    <option value="english">Englisch</option>
+                                    <option value="bv">BV</option>
+                                    <option value="physics">Physik</option>
+                                    <option value="german">Deutsch</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="source-text-input">2. Erkannter / eingefügter Lerntext:</label>
+                                <textarea id="source-text-input" class="form-control" placeholder="Hier erscheint automatisch der OCR-Text nach dem Upload – oder füge hier direkt deinen Skript-/Buchtext ein...">{% if results %}{% for text in results %}{{ text }}
+
+{% endfor %}{% endif %}</textarea>
+                            </div>
+
+                            <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                                <label for="max-questions-input" style="margin: 0; white-space: nowrap;">Max. Aufgaben:</label>
+                                <input type="number" id="max-questions-input" class="form-control" value="6" min="1" max="20" style="width: 90px;">
+                            </div>
+
+                            <button type="button" id="run-generator-btn" class="button btn-gold">Sinnvolle Aufgaben generieren</button>
+                        </div>
+
+                        <div id="generator-status" class="status-banner hidden"></div>
+                    </div>
+                </div>
+
+                <!-- VORSCHAU DER GENERIERTEN AUFGABEN -->
+                <div id="generated-preview-section" class="rectangle training-section hidden">
+                    <h2>Generierte Aufgaben (Prüfen & Speichern)</h2>
+                    <p style="margin: 0 0 8px; color: #cbd5e1; font-size: 0.9rem;">
+                        Du kannst jede Aufgabe vor dem Speichern anpassen oder unpassende Fragen entfernen.
+                    </p>
+                    <div id="generated-preview-list" class="generated-preview-list"></div>
+                    <div style="margin-top: 14px;">
+                        <button type="button" id="save-generated-btn" class="button btn-gold">Alle Aufgaben im Fach speichern</button>
+                        <button type="button" id="discard-generated-btn" class="button">Verwerfen</button>
+                    </div>
+                </div>
+
+                {% if results %}
+                <div class="rectangle training-section">
+                    <h3>Erkannter Rohtext (OCR)</h3>
+                    {% for text in results %}
+                        <pre class="ocr-raw-box">{{ text }}</pre>
+                    {% endfor %}
+                </div>
+                {% endif %}
             </main>
         </div>
+
+        <script type="module">
+            const LOCAL_STORAGE_KEY = "eroberer9000_custom_tasks_v1";
+
+            const DEFAULT_SUBJECTS = [
+                { id: "ti", name: "TI / Informatik" },
+                { id: "maths", name: "Mathe" },
+                { id: "english", name: "Englisch" },
+                { id: "bv", name: "BV" },
+                { id: "physics", name: "Physik" },
+                { id: "german", name: "Deutsch" }
+            ];
+
+            // Fallback-Startaufgaben pro Fach, falls noch keine eigenen gespeichert wurden
+            const BUILTIN_STARTER_TASKS = {
+                ti: [
+                    {
+                        question: "Welches Zahlensystem verwendet ausschließlich die Ziffern 0 und 1?",
+                        correct: "Binärsystem (Dualsystem)",
+                        wrong: ["Hexadezimalsystem", "Oktalsystem", "Dezimalsystem"],
+                        explanation: "Computer verarbeiten Daten intern auf Basis von zwei Spannungszuständen (0 und 1)."
+                    },
+                    {
+                        question: "Wofür steht die Abkürzung CPU?",
+                        correct: "Central Processing Unit",
+                        wrong: ["Central Power Utility", "Computer Program Unit", "Core Peripheral Unit"],
+                        explanation: "Die CPU ist der Hauptprozessor eines Computers."
+                    }
+                ],
+                maths: [
+                    {
+                        question: "Wie lautet der Satz des Pythagoras für ein rechtwinkliges Dreieck mit Hypotenuse c?",
+                        correct: "a² + b² = c²",
+                        wrong: ["a + b = c", "a² - b² = c²", "2a + 2b = c²"],
+                        explanation: "Die Summe der Kathetenquadrate entspricht dem Hypotenusenquadrat."
+                    }
+                ],
+                english: [
+                    {
+                        question: "Welche Zeitform nutzt man im Englischen für abgeschlossene Handlungen mit festem Zeitpunkt in der Vergangenheit?",
+                        correct: "Simple Past",
+                        wrong: ["Present Progressive", "Past Perfect Progressive", "Future I"],
+                        explanation: "Signalwörter wie 'yesterday' oder 'in 2020' verlangen das Simple Past."
+                    }
+                ],
+                bv: [
+                    {
+                        question: "Was beschreibt das ökonomische Minimalprinzip?",
+                        correct: "Ein festgelegtes Ziel mit geringstmöglichem Mitteleinsatz erreichen",
+                        wrong: ["Mit gegebenen Mitteln den maximalen Ertrag erzielen", "Ohne Budgetplanung möglichst viel produzieren", "Den Umsatz unabhängig von den Kosten steigern"],
+                        explanation: "Beim Minimalprinzip ist das Ergebnis fix und der Aufwand wird minimiert."
+                    }
+                ],
+                physics: [
+                    {
+                        question: "Mit welcher Formel berechnet man die elektrische Spannung U?",
+                        correct: "U = R · I",
+                        wrong: ["U = R / I", "U = I / R", "U = R + I"],
+                        explanation: "Nach dem Ohmschen Gesetz ist die Spannung das Produkt aus Widerstand und Stromstärke."
+                    }
+                ],
+                german: [
+                    {
+                        question: "Welches Stilmittel liegt bei „Das Herz lacht vor Freude“ vor?",
+                        correct: "Personifikation",
+                        wrong: ["Alliteration", "Oxymoron", "Anapher"],
+                        explanation: "Einem menschlichen Organ wird eine menschliche Handlung (Lachen) zugeschrieben."
+                    }
+                ]
+            };
+
+            let generatedDrafts = [];
+            let quizSession = {
+                subject: "ti",
+                questions: [],
+                index: 0,
+                score: 0,
+                answered: false
+            };
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            function normalizeSubjectId(id) {
+                if (id === "it") return "ti";
+                return id || "ti";
+            }
+
+            function showBanner(el, message, type = "info") {
+                el.textContent = message;
+                el.className = `status-banner status-${type}`;
+                el.classList.remove("hidden");
+            }
+
+            // =========================================================================
+            // 1. PERSISTENZ (Firestore + LocalStorage-Fallback)
+            // =========================================================================
+            function loadLocalTasks(subjectId) {
+                try {
+                    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                    const all = raw ? JSON.parse(raw) : {};
+                    return Array.isArray(all[subjectId]) ? all[subjectId] : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            function saveLocalTasks(subjectId, newTasks) {
+                try {
+                    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                    const all = raw ? JSON.parse(raw) : {};
+                    if (!Array.isArray(all[subjectId])) all[subjectId] = [];
+                    all[subjectId].push(...newTasks);
+                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(all));
+                } catch (_) {}
+            }
+
+            async function getFirestoreContext() {
+                const authMod = await import("/static/auth/auth.js");
+                const firestoreMod = await import("https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js");
+                return {
+                    db: authMod.db,
+                    auth: authMod.auth,
+                    ...firestoreMod
+                };
+            }
+
+            async function saveTasksToStorage(subjectId, tasks) {
+                const cleanSubject = normalizeSubjectId(subjectId);
+                saveLocalTasks(cleanSubject, tasks);
+
+                try {
+                    const { db, auth, collection, writeBatch, doc, serverTimestamp } = await getFirestoreContext();
+                    const batch = writeBatch(db);
+                    const tasksCol = collection(db, "subjects", cleanSubject, "tasks");
+                    const uid = auth?.currentUser?.uid || "anonymous";
+
+                    tasks.forEach((task) => {
+                        const ref = doc(tasksCol);
+                        batch.set(ref, {
+                            question: task.question,
+                            correct: task.correct,
+                            wrong: task.wrong,
+                            explanation: task.explanation || "",
+                            type: task.type || "manual",
+                            createdBy: uid,
+                            createdAt: serverTimestamp()
+                        });
+                    });
+
+                    await batch.commit();
+                    return "firestore";
+                } catch (err) {
+                    console.warn("Firestore-Speicherung nicht möglich, lokal gespeichert:", err);
+                    return "local";
+                }
+            }
+
+            async function fetchTasksForSubject(subjectId) {
+                const cleanSubject = normalizeSubjectId(subjectId);
+                const localTasks = loadLocalTasks(cleanSubject);
+                let remoteTasks = [];
+
+                try {
+                    const { db, collection, getDocs } = await getFirestoreContext();
+                    const snap = await getDocs(collection(db, "subjects", cleanSubject, "tasks"));
+                    snap.forEach((docSnap) => {
+                        const d = docSnap.data();
+                        if (d.question && d.correct && Array.isArray(d.wrong) && d.wrong.length >= 3) {
+                            remoteTasks.push({
+                                question: d.question,
+                                correct: d.correct,
+                                wrong: d.wrong.slice(0, 3),
+                                explanation: d.explanation || ""
+                            });
+                        }
+                    });
+                } catch (_) {}
+
+                // Deduplizieren über Fragetext
+                const seen = new Set();
+                const merged = [];
+                [...remoteTasks, ...localTasks].forEach((t) => {
+                    const key = t.question.trim().toLowerCase();
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        merged.push(t);
+                    }
+                });
+
+                if (merged.length > 0) return merged;
+                return BUILTIN_STARTER_TASKS[cleanSubject] || BUILTIN_STARTER_TASKS.ti;
+            }
+
+            async function updateAvailableTaskBadge() {
+                const subjectId = document.getElementById("subject_select").value;
+                const badge = document.getElementById("subject-task-counter");
+                const tasks = await fetchTasksForSubject(subjectId);
+                badge.textContent = `${tasks.length} Aufgaben bereit`;
+            }
+
+            async function initSubjectDropdowns() {
+                let subjects = DEFAULT_SUBJECTS;
+                try {
+                    const pointsMod = await import("/static/points.js");
+                    const loaded = await pointsMod.loadSubjects();
+                    if (loaded && loaded.length > 0) {
+                        subjects = loaded;
+                    }
+                } catch (_) {}
+
+                document.querySelectorAll(".subject-dropdown").forEach((select) => {
+                    const prev = select.value;
+                    select.innerHTML = "";
+                    subjects.forEach((subj) => {
+                        const opt = document.createElement("option");
+                        opt.value = subj.id;
+                        opt.textContent = subj.name;
+                        select.appendChild(opt);
+                    });
+                    if ([...select.options].some((o) => o.value === prev)) {
+                        select.value = prev;
+                    }
+                });
+
+                await updateAvailableTaskBadge();
+            }
+
+            // =========================================================================
+            // 2. UNIVERSELLER "KEIN-BULLSHIT" TEXT-ZU-AUFGABEN-ALGORITHMUS
+            // =========================================================================
+            const STOPWORDS = new Set([
+                "der", "die", "das", "den", "dem", "des", "ein", "eine", "einer", "eines", "einem", "einen",
+                "und", "oder", "aber", "doch", "sondern", "denn", "weil", "dass", "ob", "wenn", "als", "wie",
+                "ist", "sind", "war", "waren", "wird", "werden", "wurde", "wurden", "hat", "haben", "hatte",
+                "kann", "können", "muss", "müssen", "soll", "sollen", "darf", "dürfen", "mag", "mögen",
+                "mit", "von", "zu", "zum", "zur", "in", "im", "an", "am", "auf", "aus", "bei", "nach", "vor",
+                "über", "unter", "zwischen", "durch", "für", "gegen", "ohne", "um", "bis", "seit", "während",
+                "nicht", "kein", "keine", "keinen", "keinem", "auch", "noch", "nur", "schon", "sehr", "mehr",
+                "man", "sich", "ich", "du", "er", "sie", "es", "wir", "ihr", "ihm", "ihn", "ihnen", "uns",
+                "dies", "diese", "dieser", "dieses", "diesem", "diesen", "jene", "jener", "jenes", "solche",
+                "alle", "alles", "viele", "einige", "andere", "beide", "jeder", "jede", "jedes", "hier", "dort",
+                "dann", "danach", "dabei", "dadurch", "daher", "darum", "deshalb", "somit", "also", "jedoch",
+                "beispiel", "beispiele", "kapitel", "seite", "abbildung", "tabelle", "teil", "frage", "antwort",
+                "the", "and", "for", "with", "that", "this", "from", "are", "was", "were", "have", "has", "which"
+            ]);
+
+            const UNRESOLVED_STARTS = /^(dies|diese|dieser|dieses|diesem|diesen|es|sie|er|dabei|dadurch|hierbei|außerdem|jedoch|trotzdem|allerdings|deshalb|daher|somit|ferner|zudem|it|this|these|those|they|however|therefore|moreover)\b/i;
+
+            function cleanOcrText(rawText) {
+                return rawText
+                    // Silbentrennung am Zeilenende zusammenführen
+                    .replace(/([a-zäöüßA-ZÄÖÜ])-\s*\n\s*([a-zäöüß])/g, "$1$2")
+                    // Aufzählungszeichen vereinheitlichen
+                    .replace(/^[•●▪▸►\-\*]\s+/gm, "• ")
+                    // Seitenzahlen wie "Seite 3" oder "3 / 12" entfernen
+                    .replace(/^\s*(seite|page)\s*\d+(\s*(von|\/)\s*\d+)?\s*$/gim, "")
+                    .replace(/^\s*\d+\s*\/\s*\d+\s*$/gm, "")
+                    .replace(/\r\n/g, "\n")
+                    .replace(/[ \t]+/g, " ")
+                    .trim();
+            }
+
+            function splitIntoSentences(cleanedText) {
+                // Gängige Abkürzungen vor Punkt schützen
+                const protectedText = cleanedText.replace(
+                    /\b(z\.B|z\. B|d\.h|d\. h|u\.a|u\. a|bzw|ca|etc|usw|vgl|evt|evtl|ggf|inkl|exkl|Dr|Prof|Nr|Abs|Art|St|S|Fig|Tab|e\.g|i\.e|vs)\./gi,
+                    "$1§DOT§"
+                ).replace(/(\d)\.(\d)/g, "$1§DOT§$2");
+
+                const rawSegments = protectedText
+                    .split(/(?<=[.!?])\s+|\n{2,}/)
+                    .map((s) => s.replace(/§DOT§/g, ".").replace(/\s+/g, " ").trim());
+
+                return rawSegments.filter((s) => {
+                    if (s.length < 30 || s.length > 320) return false;
+                    // Mindestanteil echter Buchstaben (filtert OCR-Müll heraus)
+                    const letters = (s.match(/[a-zA-ZäöüÄÖÜß]/g) || []).length;
+                    if (letters / s.length < 0.6) return false;
+                    // Keine unvollständigen Fragen als Ausgangssatz
+                    if (s.endsWith("?")) return false;
+                    return true;
+                });
+            }
+
+            function extractDomainVocabulary(cleanedText) {
+                const terms = new Set();
+                const numbers = new Set();
+
+                // Mehrtokige oder großgeschriebene Fachbegriffe sammeln
+                const nounMatches = cleanedText.match(/\b[A-ZÄÖÜ][a-zäöüßA-ZÄÖÜ0-9\-]{4,}\b/g) || [];
+                nounMatches.forEach((word) => {
+                    if (!STOPWORDS.has(word.toLowerCase()) && word.length <= 36) {
+                        terms.add(word);
+                    }
+                });
+
+                // Zahlen / Jahreszahlen / Einheiten sammeln
+                const numMatches = cleanedText.match(/\b\d+(?:[.,]\d+)?(?:\s*(?:%|°C|K|m\/s²?|km\/h|Hz|kHz|MHz|GHz|V|A|Ω|W|kW|J|N|Pa|bar|mol|g|kg|mg|l|ml|Bit|Byte|KB|MB|GB|TB|Jahre|Jahrhundert))?\b/g) || [];
+                numMatches.forEach((n) => numbers.add(n.trim()));
+
+                return {
+                    terms: [...terms],
+                    numbers: [...numbers]
+                };
+            }
+
+            function buildNumberDistractors(correctStr) {
+                const match = correctStr.match(/^(\d+(?:[.,]\d+)?)(.*)$/);
+                if (!match) return [];
+                const rawNum = match[1];
+                const unit = match[2] || "";
+                const hasComma = rawNum.includes(",");
+                const numVal = parseFloat(rawNum.replace(",", "."));
+                if (Number.isNaN(numVal)) return [];
+
+                const candidates = new Set();
+                const isYear = Number.isInteger(numVal) && numVal >= 1400 && numVal <= 2100 && unit.trim() === "";
+
+                const offsets = isYear
+                    ? [-12, +7, -4, +15, -25, +11]
+                    : numVal === 0
+                        ? [1, 2, 5, 10]
+                        : [0.5, 1.5, 2, 0.25, 1.25, 3];
+
+                for (const factor of offsets) {
+                    let alt = isYear ? numVal + factor : numVal * factor;
+                    if (!isYear && Math.abs(alt - numVal) < 0.01) alt = numVal + 2;
+                    let formatted = Number.isInteger(numVal)
+                        ? String(Math.round(alt))
+                        : alt.toFixed(rawNum.split(/[.,]/)[1]?.length || 2);
+                    if (hasComma) formatted = formatted.replace(".", ",");
+                    const full = `${formatted}${unit}`;
+                    if (full !== correctStr && !full.startsWith("-")) {
+                        candidates.add(full);
+                    }
+                    if (candidates.size >= 3) break;
+                }
+                return [...candidates].slice(0, 3);
+            }
+
+            function buildFormulaDistractors(rhs) {
+                const variants = new Set();
+                if (rhs.includes("*")) {
+                    variants.add(rhs.replace("*", "/"));
+                    variants.add(rhs.replace("*", "+"));
+                    variants.add(rhs.replace("*", "-"));
+                }
+                if (rhs.includes("·")) {
+                    variants.add(rhs.replace("·", "/"));
+                    variants.add(rhs.replace("·", "+"));
+                    variants.add(rhs.replace("·", "-"));
+                }
+                if (rhs.includes("/")) {
+                    variants.add(rhs.replace("/", "·"));
+                    variants.add(rhs.replace("/", "+"));
+                    variants.add(rhs.replace("/", "-"));
+                }
+                if (rhs.includes("+")) {
+                    variants.add(rhs.replace("+", "-"));
+                    variants.add(rhs.replace("+", "·"));
+                }
+                if (rhs.includes("-")) {
+                    variants.add(rhs.replace("-", "+"));
+                    variants.add(rhs.replace("-", "/"));
+                }
+                if (rhs.includes("²")) {
+                    variants.add(rhs.replace(/²/g, ""));
+                    variants.add(rhs.replace(/²/g, "³"));
+                }
+                variants.add(`2 · (${rhs})`);
+                variants.add(`1 / (${rhs})`);
+                variants.delete(rhs);
+                return [...variants].slice(0, 3);
+            }
+
+            function pickDistractors(correctAnswer, pool, fallbackPool = []) {
+                const normCorrect = correctAnswer.trim().toLowerCase();
+                const chosen = [];
+
+                const tryAdd = (candidate) => {
+                    if (!candidate) return;
+                    const clean = candidate.trim();
+                    const norm = clean.toLowerCase();
+                    if (!clean || norm === normCorrect) return;
+                    if (norm.includes(normCorrect) || normCorrect.includes(norm)) return;
+                    if (chosen.some((c) => c.toLowerCase() === norm)) return;
+                    chosen.push(clean);
+                };
+
+                // Bevorzuge ähnlich lange Begriffe aus demselben Dokument
+                const sortedPool = [...pool].sort(
+                    (a, b) => Math.abs(a.length - correctAnswer.length) - Math.abs(b.length - correctAnswer.length)
+                );
+                for (const item of sortedPool) {
+                    tryAdd(item);
+                    if (chosen.length >= 3) return chosen;
+                }
+
+                for (const item of fallbackPool) {
+                    tryAdd(item);
+                    if (chosen.length >= 3) return chosen;
+                }
+
+                return chosen;
+            }
+
+            function generateSmartTasksFromText(rawText, maxQuestions = 6) {
+                const cleaned = cleanOcrText(rawText);
+                if (cleaned.length < 40) return [];
+
+                const sentences = splitIntoSentences(cleaned);
+                const vocab = extractDomainVocabulary(cleaned);
+                const candidates = [];
+
+                const extractedDefinitions = [];
+                const extractedTerms = new Set(vocab.terms);
+
+                // Vorab alle Definitionen sammeln, damit wir realistische Gegenvorschläge haben
+                sentences.forEach((sentence) => {
+                    const defMatch = sentence.match(
+                        /^([A-ZÄÖÜ][A-Za-zäöüßÄÖÜ0-9\-\s]{2,42}?)\s+(?:ist|sind|bezeichnet|bedeutet|beschreibt|heißt|nennt man|is defined as|refers to)\s+(?:ein|eine|der|die|das|den|dem|a|an|the)?\s*(.{18,180})[.!]?$/i
+                    );
+                    if (defMatch) {
+                        const term = defMatch[1].trim();
+                        const desc = defMatch[2].trim().replace(/[.!]$/, "");
+                        if (!UNRESOLVED_STARTS.test(term) && term.split(/\s+/).length <= 5) {
+                            extractedDefinitions.push({ term, desc, sentence });
+                            extractedTerms.add(term);
+                        }
+                    }
+
+                    const colonMatch = sentence.match(/^([A-ZÄÖÜ][A-Za-zäöüßÄÖÜ0-9\-\s]{2,38}):\s+(.{20,180})[.!]?$/);
+                    if (colonMatch) {
+                        const term = colonMatch[1].trim();
+                        const desc = colonMatch[2].trim().replace(/[.!]$/, "");
+                        if (!UNRESOLVED_STARTS.test(term) && term.split(/\s+/).length <= 5) {
+                            extractedDefinitions.push({ term, desc, sentence });
+                            extractedTerms.add(term);
+                        }
+                    }
+                });
+
+                const allTermsPool = [...extractedTerms];
+                const allDescsPool = extractedDefinitions.map((d) => d.desc);
+
+                // STRATEGIE 1: Begriffs- & Definitionsfragen (höchste Qualität)
+                extractedDefinitions.forEach((def) => {
+                    const termDistractors = pickDistractors(def.term, allTermsPool, [
+                        "Induktion", "Synthese", "Reduktion", "Diffusion", "Transformation", "Konvektion"
+                    ]);
+                    if (termDistractors.length === 3) {
+                        candidates.push({
+                            score: 95,
+                            type: "Definition",
+                            question: `Welcher Begriff passt zu folgender Beschreibung: „${def.desc}“?`,
+                            correct: def.term,
+                            wrong: termDistractors,
+                            explanation: `Aus dem Text: „${def.sentence}“`
+                        });
+                    }
+
+                    if (allDescsPool.length >= 4) {
+                        const descDistractors = pickDistractors(def.desc, allDescsPool);
+                        if (descDistractors.length === 3) {
+                            candidates.push({
+                                score: 90,
+                                type: "Begriffserklärung",
+                                question: `Was beschreibt der Begriff „${def.term}“ laut Text am treffendsten?`,
+                                correct: def.desc,
+                                wrong: descDistractors,
+                                explanation: `Aus dem Text: „${def.sentence}“`
+                            });
+                        }
+                    }
+                });
+
+                // STRATEGIE 2: Formeln & Gleichungen (z. B. U = R * I)
+                const formulaLines = cleaned.match(/\b([A-Za-zÄÖÜäöüß_][A-Za-z0-9_]{0,12})\s*=\s*([A-Za-z0-9_²³√()+\-*/·\s]{2,35})/g) || [];
+                formulaLines.forEach((eq) => {
+                    const parts = eq.split("=");
+                    if (parts.length !== 2) return;
+                    const lhs = parts[0].trim();
+                    const rhs = parts[1].trim();
+                    if (lhs.length < 1 || rhs.length < 2 || !/[A-Za-z0-9]/.test(rhs)) return;
+                    const distractors = buildFormulaDistractors(rhs);
+                    if (distractors.length === 3) {
+                        candidates.push({
+                            score: 92,
+                            type: "Formel",
+                            question: `Wie lautet die korrekte Gleichung für „${lhs}“?`,
+                            correct: `${lhs} = ${rhs}`,
+                            wrong: distractors.map((d) => `${lhs} = ${d}`),
+                            explanation: `Die Formel im Dokument lautet: ${lhs} = ${rhs}`
+                        });
+                    }
+                });
+
+                // STRATEGIE 3: Ursache / Zweck / Konsequenz
+                sentences.forEach((sentence) => {
+                    if (UNRESOLVED_STARTS.test(sentence)) return;
+                    const causeMatch = sentence.match(/^(.{20,120}?),\s*(?:weil|da)\s+(.{18,140})[.!]$/i);
+                    if (causeMatch && allDescsPool.length >= 2) {
+                        const mainClause = causeMatch[1].trim();
+                        const reasonClause = causeMatch[2].trim();
+                        const distractors = pickDistractors(
+                            reasonClause,
+                            sentences.filter((s) => s !== sentence).map((s) => s.replace(/[.!]$/, "")),
+                            ["keine weiteren Faktoren im System wirken", "der Vorgang vollständig umkehrbar ist", "alle Werte konstant gehalten werden"]
+                        );
+                        if (distractors.length === 3) {
+                            candidates.push({
+                                score: 82,
+                                type: "Zusammenhang",
+                                question: `Warum trifft folgende Aussage zu: „${mainClause}“?`,
+                                correct: `Weil ${reasonClause}`,
+                                wrong: distractors.map((d) => (d.toLowerCase().startsWith("weil ") ? d : `Weil ${d}`)),
+                                explanation: `Begründung laut Text: „${sentence}“`
+                            });
+                        }
+                    }
+                });
+
+                // STRATEGIE 4: Aufzählungen & Listen (z. B. "Merkmale: A, B, C")
+                sentences.forEach((sentence) => {
+                    const listMatch = sentence.match(/^([A-ZÄÖÜ][^:]{8,65}):\s*([^;]+(?:,\s*[^;]+){2,})[.!]?$/);
+                    if (!listMatch) return;
+                    const topic = listMatch[1].trim();
+                    const items = listMatch[2]
+                        .split(/,| und | sowie /)
+                        .map((i) => i.trim().replace(/[.!]$/, ""))
+                        .filter((i) => i.length >= 3 && i.length <= 45);
+
+                    if (items.length >= 3) {
+                        const correctItem = items[0];
+                        const outsideTerms = allTermsPool.filter(
+                            (t) => !items.some((it) => it.toLowerCase().includes(t.toLowerCase()))
+                        );
+                        const distractors = pickDistractors(correctItem, outsideTerms, [
+                            "Thermische Isolation", "Zufällige Streuung", "Lineare Verzögerung"
+                        ]);
+                        if (distractors.length === 3) {
+                            candidates.push({
+                                score: 80,
+                                type: "Aufzählung",
+                                question: `Welcher Punkt gehört laut Text zu „${topic}“?`,
+                                correct: correctItem,
+                                wrong: distractors,
+                                explanation: `Vollständige Aufzählung: „${sentence}“`
+                            });
+                        }
+                    }
+                });
+
+                // STRATEGIE 5: Präzise Lückentext-Aufgaben (Zahlenwerte & Fachbegriffe)
+                sentences.forEach((sentence) => {
+                    if (UNRESOLVED_STARTS.test(sentence)) return;
+                    if (sentence.length < 45 || sentence.length > 220) return;
+
+                    // 5a: Zahlen / Jahreszahlen / Einheiten abfragen
+                    const numInSentence = sentence.match(/\b(\d+(?:[.,]\d+)?(?:\s*(?:%|°C|K|m\/s²?|km\/h|Hz|kHz|MHz|GHz|V|A|Ω|W|kW|J|N|Pa|bar|mol|g|kg|mg|l|ml|Bit|Byte|KB|MB|GB|TB|Jahre))?)\b/);
+                    if (numInSentence) {
+                        const targetNum = numInSentence[1];
+                        const numDistractors = buildNumberDistractors(targetNum);
+                        if (numDistractors.length === 3) {
+                            const cloze = sentence.replace(targetNum, "________");
+                            candidates.push({
+                                score: 76,
+                                type: "Faktenwissen",
+                                question: `Ergänze den fehlenden Wert: „${cloze}“`,
+                                correct: targetNum,
+                                wrong: numDistractors,
+                                explanation: `Vollständiger Satz: „${sentence}“`
+                            });
+                            return;
+                        }
+                    }
+
+                    // 5b: Wichtigen Fachbegriff im Satz abfragen
+                    const words = sentence.match(/\b[A-ZÄÖÜ][a-zäöüßA-ZÄÖÜ\-]{5,}\b/g) || [];
+                    const targetWord = words.find(
+                        (w) => !sentence.startsWith(w) && !STOPWORDS.has(w.toLowerCase()) && w.length <= 32
+                    );
+                    if (targetWord && allTermsPool.length >= 4) {
+                        const wordDistractors = pickDistractors(targetWord, allTermsPool);
+                        if (wordDistractors.length === 3) {
+                            const cloze = sentence.replace(new RegExp(`\\b${targetWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`), "________");
+                            candidates.push({
+                                score: 70,
+                                type: "Fachbegriff",
+                                question: `Welcher Fachbegriff ergänzt den Satz sinnvoll? „${cloze}“`,
+                                correct: targetWord,
+                                wrong: wordDistractors,
+                                explanation: `Originalaussage: „${sentence}“`
+                            });
+                        }
+                    }
+                });
+
+                // Nach Qualitäts-Score sortieren, Duplikate entfernen und auf maxQuestions begrenzen
+                candidates.sort((a, b) => b.score - a.score);
+                const unique = [];
+                const seenQuestions = new Set();
+                const seenCorrects = new Set();
+
+                for (const item of candidates) {
+                    const qKey = item.question.toLowerCase();
+                    const cKey = item.correct.toLowerCase();
+                    if (seenQuestions.has(qKey) || seenCorrects.has(cKey)) continue;
+                    seenQuestions.add(qKey);
+                    seenCorrects.add(cKey);
+                    unique.push(item);
+                    if (unique.length >= maxQuestions) break;
+                }
+
+                return unique;
+            }
+
+            // =========================================================================
+            // 3. UI-STEUERUNG: GENERATOR-VORSCHAU & SPEICHERN
+            // =========================================================================
+            function renderGeneratedPreview() {
+                const section = document.getElementById("generated-preview-section");
+                const list = document.getElementById("generated-preview-list");
+
+                if (generatedDrafts.length === 0) {
+                    section.classList.add("hidden");
+                    list.innerHTML = "";
+                    return;
+                }
+
+                section.classList.remove("hidden");
+                list.innerHTML = "";
+
+                generatedDrafts.forEach((task, idx) => {
+                    const card = document.createElement("div");
+                    card.className = "preview-task-card";
+                    card.innerHTML = `
+                        <div class="preview-task-top">
+                            <span class="preview-type-tag">Aufgabe ${idx + 1} • ${escapeHtml(task.type)}</span>
+                            <button type="button" class="btn-danger-small" data-remove-idx="${idx}">Entfernen</button>
+                        </div>
+                        <input type="text" class="form-control draft-question-input" data-idx="${idx}" value="${escapeHtml(task.question)}" style="margin-bottom: 8px; font-weight: bold;">
+                        <div class="preview-options-mini">
+                            <div class="mini-opt is-right">✓ ${escapeHtml(task.correct)}</div>
+                            ${task.wrong.map((w) => `<div class="mini-opt">✗ ${escapeHtml(w)}</div>`).join("")}
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+
+                list.querySelectorAll(".draft-question-input").forEach((inp) => {
+                    inp.addEventListener("input", (e) => {
+                        const i = Number(e.target.dataset.idx);
+                        if (generatedDrafts[i]) generatedDrafts[i].question = e.target.value;
+                    });
+                });
+
+                list.querySelectorAll("[data-remove-idx]").forEach((btn) => {
+                    btn.addEventListener("click", (e) => {
+                        const i = Number(e.target.dataset.removeIdx);
+                        generatedDrafts.splice(i, 1);
+                        renderGeneratedPreview();
+                    });
+                });
+            }
+
+            function runTextToTasksPipeline() {
+                const text = document.getElementById("source-text-input").value;
+                const maxQ = Math.min(20, Math.max(1, Number(document.getElementById("max-questions-input").value) || 6));
+                const statusEl = document.getElementById("generator-status");
+
+                if (!text || text.trim().length < 40) {
+                    showBanner(statusEl, "Bitte lade zuerst ein Dokument hoch oder füge mindestens ein paar Sätze Lerntext ein.", "error");
+                    return;
+                }
+
+                generatedDrafts = generateSmartTasksFromText(text, maxQ);
+
+                if (generatedDrafts.length === 0) {
+                    showBanner(
+                        statusEl,
+                        "Aus diesem Text konnten keine eindeutigen, logischen Aufgaben abgeleitet werden. Füge einen zusammenhängenden Sachtext mit Definitionen, Fakten oder Formeln ein.",
+                        "error"
+                    );
+                    renderGeneratedPreview();
+                    return;
+                }
+
+                showBanner(
+                    statusEl,
+                    `${generatedDrafts.length} sinnvolle Aufgaben wurden extrahiert! Prüfe sie unten und klicke auf „Alle Aufgaben im Fach speichern“.`,
+                    "success"
+                );
+                renderGeneratedPreview();
+            }
+
+            // Wenn eine .txt / .md / .csv direkt ausgewählt wird, Text sofort in die Box laden
+            document.getElementById("training_file_input").addEventListener("change", (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                if (/\.(txt|md|csv)$/i.test(file.name)) {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        document.getElementById("source-text-input").value = String(reader.result || "");
+                        runTextToTasksPipeline();
+                    };
+                    reader.readAsText(file);
+                }
+            });
+
+            document.getElementById("run-generator-btn").addEventListener("click", runTextToTasksPipeline);
+
+            document.getElementById("save-generated-btn").addEventListener("click", async () => {
+                if (generatedDrafts.length === 0) return;
+                const subjectId = document.getElementById("gen-subject").value;
+                const statusEl = document.getElementById("generator-status");
+
+                const validTasks = generatedDrafts.filter((t) => t.question.trim().length >= 5);
+                const target = await saveTasksToStorage(subjectId, validTasks);
+
+                generatedDrafts = [];
+                renderGeneratedPreview();
+                document.getElementById("subject_select").value = subjectId;
+                await updateAvailableTaskBadge();
+
+                showBanner(
+                    statusEl,
+                    `${validTasks.length} Aufgaben erfolgreich gespeichert (${target === "firestore" ? "Firestore & lokal" : "lokal im Browser"})! Du kannst oben direkt „Gib mir Aufgaben!“ starten.`,
+                    "success"
+                );
+            });
+
+            document.getElementById("discard-generated-btn").addEventListener("click", () => {
+                generatedDrafts = [];
+                renderGeneratedPreview();
+            });
+
+            // =========================================================================
+            // 4. MANUELLE AUFGABENERSTELLUNG
+            // =========================================================================
+            document.getElementById("manual-task-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const subjectId = document.getElementById("manual-subject").value;
+                const question = document.getElementById("manual-question").value.trim();
+                const correct = document.getElementById("manual-correct").value.trim();
+                const wrong = [
+                    document.getElementById("manual-wrong-1").value.trim(),
+                    document.getElementById("manual-wrong-2").value.trim(),
+                    document.getElementById("manual-wrong-3").value.trim()
+                ];
+                const explanation = document.getElementById("manual-explanation").value.trim();
+                const statusEl = document.getElementById("manual-status");
+
+                if (!question || !correct || wrong.some((w) => !w)) {
+                    showBanner(statusEl, "Bitte fülle Frage, richtige Antwort und alle 3 falschen Antworten aus.", "error");
+                    return;
+                }
+
+                const uniqueAnswers = new Set([correct.toLowerCase(), ...wrong.map((w) => w.toLowerCase())]);
+                if (uniqueAnswers.size < 4) {
+                    showBanner(statusEl, "Alle vier Antwortmöglichkeiten müssen unterschiedlich sein.", "error");
+                    return;
+                }
+
+                const target = await saveTasksToStorage(subjectId, [{
+                    question,
+                    correct,
+                    wrong,
+                    explanation,
+                    type: "Manuell"
+                }]);
+
+                e.target.reset();
+                document.getElementById("manual-subject").value = subjectId;
+                document.getElementById("subject_select").value = subjectId;
+                await updateAvailableTaskBadge();
+
+                showBanner(
+                    statusEl,
+                    `Aufgabe erfolgreich gespeichert (${target === "firestore" ? "Firestore & lokal" : "lokal"})!`,
+                    "success"
+                );
+            });
+
+            // =========================================================================
+            // 5. INTERAKTIVES QUIZ & PUNKTEGUTSCHRIFT FÜR DIE WELTKARTE
+            // =========================================================================
+            function shuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            async function startQuizSession(subjectId) {
+                const cleanSubject = normalizeSubjectId(subjectId);
+                const allTasks = await fetchTasksForSubject(cleanSubject);
+                const statusEl = document.getElementById("quiz-status");
+
+                if (!allTasks || allTasks.length === 0) {
+                    showBanner(statusEl, "Für dieses Fach sind noch keine Aufgaben vorhanden.", "error");
+                    return;
+                }
+
+                statusEl.classList.add("hidden");
+                quizSession = {
+                    subject: cleanSubject,
+                    questions: shuffleArray(allTasks).slice(0, 10),
+                    index: 0,
+                    score: 0,
+                    answered: false
+                };
+
+                document.getElementById("active-quiz-box").classList.remove("hidden");
+                renderCurrentQuizQuestion();
+            }
+
+            function renderCurrentQuizQuestion() {
+                const total = quizSession.questions.length;
+                const current = quizSession.questions[quizSession.index];
+                quizSession.answered = false;
+
+                document.getElementById("quiz-progress").textContent = `Frage ${quizSession.index + 1} / ${total}`;
+                document.getElementById("quiz-source-tag").textContent = quizSession.subject.toUpperCase();
+                document.getElementById("quiz-score-live").textContent = `Punkte: ${quizSession.score}`;
+                document.getElementById("quiz-question").textContent = current.question;
+
+                const expBox = document.getElementById("quiz-explanation");
+                expBox.classList.add("hidden");
+                const nextBtn = document.getElementById("next-question-btn");
+                nextBtn.classList.add("hidden");
+                nextBtn.textContent = quizSession.index + 1 < total ? "Nächste Frage" : "Auswertung anzeigen";
+
+                const optionsContainer = document.getElementById("quiz-options");
+                optionsContainer.innerHTML = "";
+
+                const mixedOptions = shuffleArray([
+                    { text: current.correct, isCorrect: true },
+                    ...current.wrong.map((w) => ({ text: w, isCorrect: false }))
+                ]);
+
+                mixedOptions.forEach((opt) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "quiz-option-btn";
+                    btn.textContent = opt.text;
+
+                    btn.addEventListener("click", () => {
+                        if (quizSession.answered) return;
+                        quizSession.answered = true;
+
+                        optionsContainer.querySelectorAll(".quiz-option-btn").forEach((b, idx) => {
+                            b.disabled = true;
+                            if (mixedOptions[idx].isCorrect) {
+                                b.classList.add("opt-correct");
+                            } else if (b === btn && !opt.isCorrect) {
+                                b.classList.add("opt-wrong");
+                            }
+                        });
+
+                        if (opt.isCorrect) {
+                            quizSession.score += 10;
+                            document.getElementById("quiz-score-live").textContent = `Punkte: ${quizSession.score}`;
+                            showBanner(
+                                expBox,
+                                `Richtig! (+10 Punkte)${current.explanation ? " — " + current.explanation : ""}`,
+                                "success"
+                            );
+                        } else {
+                            showBanner(
+                                expBox,
+                                `Leider falsch. Richtig ist: „${current.correct}“${current.explanation ? " — " + current.explanation : ""}`,
+                                "error"
+                            );
+                        }
+
+                        nextBtn.classList.remove("hidden");
+                    });
+
+                    optionsContainer.appendChild(btn);
+                });
+            }
+
+            async function finishQuizSession() {
+                document.getElementById("active-quiz-box").classList.add("hidden");
+                const statusEl = document.getElementById("quiz-status");
+                const earned = quizSession.score;
+
+                if (earned > 0) {
+                    try {
+                        const { auth } = await getFirestoreContext();
+                        const pointsMod = await import("/static/points.js");
+                        const uid = auth?.currentUser?.uid;
+                        if (uid) {
+                            await pointsMod.awardSubjectPoints(uid, quizSession.subject, earned);
+                            showBanner(
+                                statusEl,
+                                `Training beendet! Du hast ${earned} Punkte in ${quizSession.subject.toUpperCase()} erspielt – dein Gebiet auf der Weltkarte ist gewachsen!`,
+                                "success"
+                            );
+                            return;
+                        }
+                    } catch (err) {
+                        console.warn("Punkte konnten nicht in Firestore verbucht werden:", err);
+                    }
+                }
+
+                showBanner(
+                    statusEl,
+                    `Training beendet! Erreichte Punktzahl: ${earned} Punkte. (Melde dich an, um Punkte direkt auf der Weltkarte gutzuschreiben.)`,
+                    "info"
+                );
+            }
+
+            document.getElementById("start-quiz-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const subjectId = document.getElementById("subject_select").value;
+                startQuizSession(subjectId);
+            });
+
+            document.getElementById("subject_select").addEventListener("change", updateAvailableTaskBadge);
+
+            document.getElementById("next-question-btn").addEventListener("click", () => {
+                if (quizSession.index + 1 < quizSession.questions.length) {
+                    quizSession.index++;
+                    renderCurrentQuizQuestion();
+                } else {
+                    finishQuizSession();
+                }
+            });
+
+            document.getElementById("quit-quiz-btn").addEventListener("click", () => {
+                document.getElementById("active-quiz-box").classList.add("hidden");
+            });
+
+            // Initialisierung & automatischer Start des Generators, falls OCR-Ergebnisse von /api/file_upload vorliegen
+            await initSubjectDropdowns();
+            const initialOcrText = document.getElementById("source-text-input").value.trim();
+            if (initialOcrText.length >= 40) {
+                runTextToTasksPipeline();
+            }
+        </script>
     </body>
 </html>
