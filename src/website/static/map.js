@@ -1,3 +1,4 @@
+import { auth, sendChallenge } from "/static/auth/auth.js";
 import {
     loadSubjects,
     loadSubjectMapData,
@@ -415,7 +416,7 @@ async function renderSubjectMap(subjectId) {
         players = await loadSubjectMapData(subjectId);
     } catch (err) {
         console.error("Fehler beim Laden der Firestore-Kartendaten:", err);
-        emptyTextEl.textContent = "Verbindung zu Firestore fehlgeschlagen (prüfe Pluckeye/Firestore-Regeln).";
+        emptyTextEl.textContent = "Verbindung zu Firestore fehlgeschlagen.";
         emptyStateEl.classList.remove("hidden");
         return;
     }
@@ -430,7 +431,6 @@ async function renderSubjectMap(subjectId) {
 
     const tiles = buildVoronoiArchipelago(players, subjectId);
 
-    // 1. Küsten-Leuchten unterhalb der Insel
     const glowGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
     glowGroup.setAttribute("class", "coast-glow");
     tiles.forEach(tile => {
@@ -441,7 +441,6 @@ async function renderSubjectMap(subjectId) {
     });
     zoomLayer.appendChild(glowGroup);
 
-    // 2. Voronoi-Kacheln
     const tilesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
     tilesGroup.setAttribute("id", "tiles-group");
 
@@ -516,7 +515,6 @@ async function renderSubjectMap(subjectId) {
     zoomLayer.appendChild(tilesGroup);
     zoomLayer.appendChild(highlightLayer);
 
-    // 3. Gestrichelte Delaunay-Linien & weiße Knotenpunkte
     const graphGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
     tiles.forEach(tile => {
         tile.neighbors.forEach(nbIdx => {
@@ -581,11 +579,38 @@ async function initSubjectTabs() {
     renderSubjectMap(subjects[0].id);
 }
 
+// =========================================================================
+// HERAUSFORDERUNGS-MODAL MIT FIRESTORE-PRÜFUNG
+// =========================================================================
+function setModalFeedback(text, isError = false) {
+    let feedbackEl = document.getElementById("modal-feedback");
+    if (!feedbackEl) {
+        feedbackEl = document.createElement("p");
+        feedbackEl.id = "modal-feedback";
+        feedbackEl.style.fontSize = "0.9rem";
+        feedbackEl.style.marginTop = "10px";
+        document.querySelector("#challenge-modal .modal-box").appendChild(feedbackEl);
+    }
+    feedbackEl.style.color = isError ? "#fca5a5" : "#6ee7b7";
+    feedbackEl.textContent = text;
+}
+
 function openChallengeModal(player) {
     selectedOpponent = player;
-    document.getElementById("modal-player-name").textContent = `${player.username} herausfordern`;
+    const confirmBtn = document.getElementById("confirm-challenge-btn");
+    const isSelf = auth.currentUser && auth.currentUser.uid === player.userId;
+
+    document.getElementById("modal-player-name").textContent = isSelf
+        ? `${player.username} (Dein Gebiet)`
+        : `${player.username} herausfordern`;
+
     document.getElementById("modal-stats").textContent =
         `Fach: ${currentSubject.toUpperCase()} • ${player.points.toLocaleString("de-DE")} Punkte (${player.percentage.toFixed(1)}%)`;
+
+    confirmBtn.style.display = isSelf ? "none" : "inline-block";
+    confirmBtn.disabled = false;
+    setModalFeedback(isSelf ? "Dies ist dein eigenes Gebiet auf der Karte." : "", isSelf);
+
     document.getElementById("challenge-modal").classList.remove("hidden");
 }
 
@@ -593,10 +618,31 @@ document.getElementById("close-modal-btn").addEventListener("click", () => {
     document.getElementById("challenge-modal").classList.add("hidden");
 });
 
-document.getElementById("confirm-challenge-btn").addEventListener("click", () => {
-    document.getElementById("challenge-modal").classList.add("hidden");
-    if (selectedOpponent) {
-        alert(`Herausforderung an ${selectedOpponent.username} in ${currentSubject.toUpperCase()} gesendet!`);
+document.getElementById("confirm-challenge-btn").addEventListener("click", async () => {
+    if (!selectedOpponent) return;
+    const confirmBtn = document.getElementById("confirm-challenge-btn");
+    confirmBtn.disabled = true;
+
+    try {
+        const res = await sendChallenge(
+            selectedOpponent.userId,
+            selectedOpponent.username,
+            currentSubject
+        );
+
+        if (res.ok) {
+            setModalFeedback(res.message, false);
+            setTimeout(() => {
+                document.getElementById("challenge-modal").classList.add("hidden");
+            }, 1300);
+        } else {
+            setModalFeedback(res.message, true);
+            confirmBtn.disabled = false;
+        }
+    } catch (err) {
+        console.error("Fehler beim Senden der Herausforderung:", err);
+        setModalFeedback(`Fehler beim Senden: ${err.message}`, true);
+        confirmBtn.disabled = false;
     }
 });
 
@@ -606,7 +652,7 @@ async function handleSeedTestData() {
         await renderSubjectMap(currentSubject);
     } catch (err) {
         console.error("Konnte Testdaten nicht in Firestore schreiben:", err);
-        alert("Schreiben in Firestore fehlgeschlagen – prüfe deine Firestore Security Rules (siehe Konsole).");
+        alert("Schreiben in Firestore fehlgeschlagen – prüfe deine Firestore Security Rules.");
     }
 }
 

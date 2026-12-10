@@ -218,19 +218,25 @@
 
             .uid-box {
                 display: flex;
-                align-items: center;
-                justify-content: space-between;
+                flex-direction: column;
                 gap: 8px;
                 width: 100%;
                 max-width: 480px;
                 background-color: #030017;
                 border: 1px solid #471396;
                 border-radius: 10pt;
-                padding: 8px 12px;
-                font-family: monospace;
-                font-size: 0.82rem;
+                padding: 10px 12px;
+                font-size: 0.84rem;
                 color: #cbd5e1;
                 box-sizing: border-box;
+            }
+
+            .uid-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                width: 100%;
             }
 
             .hidden {
@@ -309,7 +315,7 @@
                         <div id="profile-status" class="status-banner hidden"></div>
                     </div>
 
-                    <!-- 2. LERN- & SPIEL-PRÄFERENZEN -->
+                    <!-- 2. LERN- & SPIEL-PRÄFERENZEN + GESCHÜTZTE USER-ID -->
                     <div class="rectangle">
                         <h2>Training & Spiel-Optionen</h2>
                         <form id="preferences-form" style="width: 100%; max-width: 480px;">
@@ -349,11 +355,24 @@
 
                         <hr style="width: 90%; border-color: #471396; margin: 16px 0 10px;">
 
+                        <!-- User-ID standardmäßig versteckt, erst nach Passwort sichtbar -->
                         <div class="form-group" style="margin-bottom: 4px;">
-                            <label>Deine Firestore User-ID:</label>
+                            <label>Deine Firestore User-ID (geschützt):</label>
                             <div class="uid-box">
-                                <span id="settings-uid-text">—</span>
-                                <button type="button" id="copy-uid-btn" class="button" style="margin: 0; padding: 4px 10px; font-size: 0.8rem;">Kopieren</button>
+                                <div class="uid-row">
+                                    <span id="settings-uid-masked" style="font-family: monospace; letter-spacing: 1.5px;">••••••••••••••••••••••••••••</span>
+                                    <span id="settings-uid-real" class="hidden" style="font-family: monospace; color: #FFCC00; word-break: break-all;">—</span>
+                                    <div id="uid-unlocked-actions" class="hidden" style="display: flex; gap: 6px; flex-shrink: 0;">
+                                        <button type="button" id="copy-uid-btn" class="button" style="margin: 0; padding: 4px 9px; font-size: 0.78rem;">Kopieren</button>
+                                        <button type="button" id="hide-uid-btn" class="button" style="margin: 0; padding: 4px 9px; font-size: 0.78rem;">Verbergen</button>
+                                    </div>
+                                </div>
+
+                                <div id="uid-unlock-controls" class="uid-row" style="margin-top: 4px;">
+                                    <input type="password" id="uid-unlock-password" class="form-control" placeholder="Passwort zum Anzeigen eingeben" style="padding: 6px 10px; font-size: 0.84rem;">
+                                    <button type="button" id="unlock-uid-btn" class="button btn-gold" style="margin: 0; padding: 6px 12px; font-size: 0.82rem; white-space: nowrap;">Anzeigen</button>
+                                </div>
+                                <small id="uid-unlock-feedback" class="hidden" style="color: #fecaca;"></small>
                             </div>
                         </div>
                     </div>
@@ -423,14 +442,14 @@
             } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
             const PRESET_COLORS = [
-                "#EAB308", // Gold
-                "#06B6D4", // Cyan
-                "#8B5CF6", // Violett
-                "#10B981", // Smaragd
-                "#EC4899", // Pink
-                "#F97316", // Orange
-                "#38BDF8", // Eisblau
-                "#EF4444"  // Rubinrot
+                "#EAB308",
+                "#06B6D4",
+                "#8B5CF6",
+                "#10B981",
+                "#EC4899",
+                "#F97316",
+                "#38BDF8",
+                "#EF4444"
             ];
 
             const PREFS_STORAGE_KEY = "eroberer9000_user_prefs_v1";
@@ -454,7 +473,7 @@
             function translateFirebaseError(err) {
                 const code = err?.code || "";
                 if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
-                    return "Das eingegebene aktuelle Passwort ist nicht korrekt.";
+                    return "Das eingegebene Passwort ist nicht korrekt.";
                 }
                 if (code === "auth/weak-password") {
                     return "Das neue Passwort muss mindestens 6 Zeichen lang sein.";
@@ -466,7 +485,7 @@
                     return "Bitte gib eine gültige E-Mail-Adresse ein.";
                 }
                 if (code === "auth/requires-recent-login") {
-                    return "Bitte gib oben dein aktuelles Passwort ein, um die Änderung zu bestätigen.";
+                    return "Bitte gib dein aktuelles Passwort ein, um die Änderung zu bestätigen.";
                 }
                 return err?.message || "Unbekannter Fehler.";
             }
@@ -506,7 +525,59 @@
             usernameInput.addEventListener("input", () => updateTilePreview(colorPicker.value));
 
             // =========================================================================
-            // 2. DATEN AUS FIRESTORE LADEN
+            // 2. USER-ID ERST NACH PASSWORTEINGABE FREISCHALTEN
+            // =========================================================================
+            function lockUidDisplay() {
+                document.getElementById("settings-uid-masked").classList.remove("hidden");
+                document.getElementById("settings-uid-real").classList.add("hidden");
+                document.getElementById("uid-unlocked-actions").classList.add("hidden");
+                document.getElementById("uid-unlock-controls").classList.remove("hidden");
+                document.getElementById("uid-unlock-password").value = "";
+                document.getElementById("uid-unlock-feedback").classList.add("hidden");
+            }
+
+            document.getElementById("unlock-uid-btn").addEventListener("click", async () => {
+                if (!activeUser) return;
+                const pwdInput = document.getElementById("uid-unlock-password");
+                const feedbackEl = document.getElementById("uid-unlock-feedback");
+                const pwd = pwdInput.value;
+
+                if (!pwd) {
+                    feedbackEl.textContent = "Bitte gib zuerst dein Passwort ein.";
+                    feedbackEl.classList.remove("hidden");
+                    return;
+                }
+
+                try {
+                    const cred = EmailAuthProvider.credential(activeUser.email, pwd);
+                    await reauthenticateWithCredential(activeUser, cred);
+
+                    document.getElementById("settings-uid-real").textContent = activeUser.uid;
+                    document.getElementById("settings-uid-masked").classList.add("hidden");
+                    document.getElementById("settings-uid-real").classList.remove("hidden");
+                    document.getElementById("uid-unlocked-actions").classList.remove("hidden");
+                    document.getElementById("uid-unlock-controls").classList.add("hidden");
+                    feedbackEl.classList.add("hidden");
+                    pwdInput.value = "";
+                } catch (err) {
+                    feedbackEl.textContent = translateFirebaseError(err);
+                    feedbackEl.classList.remove("hidden");
+                }
+            });
+
+            document.getElementById("hide-uid-btn").addEventListener("click", lockUidDisplay);
+
+            document.getElementById("copy-uid-btn").addEventListener("click", () => {
+                if (!activeUser) return;
+                navigator.clipboard?.writeText(activeUser.uid);
+                document.getElementById("copy-uid-btn").textContent = "Kopiert!";
+                setTimeout(() => {
+                    document.getElementById("copy-uid-btn").textContent = "Kopieren";
+                }, 1500);
+            });
+
+            // =========================================================================
+            // 3. DATEN AUS FIRESTORE LADEN
             // =========================================================================
             async function loadSubjectsIntoDropdown() {
                 const select = document.getElementById("settings-default-subject");
@@ -525,7 +596,7 @@
             }
 
             async function loadUserSettings(user) {
-                document.getElementById("settings-uid-text").textContent = user.uid;
+                lockUidDisplay();
                 document.getElementById("security-new-email").value = user.email || "";
 
                 await loadSubjectsIntoDropdown();
@@ -577,7 +648,7 @@
             });
 
             // =========================================================================
-            // 3. PROFIL & KARTENFARBE SPEICHERN (inkl. Sync in alle Fach-Standings)
+            // 4. PROFIL & KARTENFARBE SPEICHERN
             // =========================================================================
             document.getElementById("profile-settings-form").addEventListener("submit", async (e) => {
                 e.preventDefault();
@@ -594,10 +665,8 @@
                 }
 
                 try {
-                    // 1. Firebase Auth Profil aktualisieren
                     await updateProfile(activeUser, { displayName: newUsername });
 
-                    // 2. Hauptdokument users/{uid} + alle bestehenden Fach-Standings per Batch aktualisieren
                     const batch = writeBatch(db);
                     const userRef = doc(db, "users", activeUser.uid);
 
@@ -622,14 +691,13 @@
 
                     await batch.commit();
 
-                    // Header oben rechts direkt aktualisieren
                     const userEmailSpan = document.getElementById("user-email");
                     if (userEmailSpan) userEmailSpan.innerText = newUsername;
                     document.getElementById("settings-auth-badge").textContent = `Angemeldet als ${newUsername}`;
 
                     showBanner(
                         statusEl,
-                        `Gespeichert! Dein Name „${newUsername}“ und deine Farbe (${newColor.toUpperCase()}) sind jetzt auf allen Karten aktiv.`,
+                        `Gespeichert! Dein Name „${newUsername}“ und deine Farbe (${newColor.toUpperCase()}) sind jetzt aktiv.`,
                         "success"
                     );
                 } catch (err) {
@@ -639,7 +707,7 @@
             });
 
             // =========================================================================
-            // 4. LERN- & SPIEL-PRÄFERENZEN SPEICHERN
+            // 5. LERN- & SPIEL-PRÄFERENZEN SPEICHERN
             // =========================================================================
             document.getElementById("preferences-form").addEventListener("submit", async (e) => {
                 e.preventDefault();
@@ -665,19 +733,8 @@
                 }
             });
 
-            document.getElementById("copy-uid-btn").addEventListener("click", () => {
-                const uid = document.getElementById("settings-uid-text").textContent;
-                if (uid && uid !== "—") {
-                    navigator.clipboard?.writeText(uid);
-                    document.getElementById("copy-uid-btn").textContent = "Kopiert!";
-                    setTimeout(() => {
-                        document.getElementById("copy-uid-btn").textContent = "Kopieren";
-                    }, 1500);
-                }
-            });
-
             // =========================================================================
-            // 5. E-MAIL & PASSWORT ÄNDERN (MIT RE-AUTHENTIFIZIERUNG)
+            // 6. E-MAIL & PASSWORT ÄNDERN
             // =========================================================================
             async function reauthenticateCurrentUser() {
                 const currentPwd = document.getElementById("security-current-password").value;

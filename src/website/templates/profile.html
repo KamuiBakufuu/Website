@@ -26,11 +26,12 @@
             }
 
             .profile-color-dot {
-                width: 24px;
-                height: 24px;
+                width: 26px;
+                height: 26px;
                 border-radius: 50%;
-                border: 2px solid #ffffff;
+                border: 2.5px solid #ffffff;
                 display: inline-block;
+                transition: background-color 0.2s ease;
             }
 
             .stats-cards {
@@ -132,32 +133,14 @@
         <script type="module">
             import { auth, db } from "/static/auth/auth.js";
             import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-            import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+            import { doc, getDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-            onAuthStateChanged(auth, async (user) => {
-                const nameEl = document.getElementById("profile-display-name");
-                const emailEl = document.getElementById("profile-email-sub");
-                const dotEl = document.getElementById("profile-color-dot");
+            let unsubscribeUserDoc = null;
+            let cachedSubjectSum = 0;
+
+            async function refreshSubjectBreakdown(user) {
                 const breakdownEl = document.getElementById("subject-breakdown");
-
-                if (!user) {
-                    nameEl.textContent = "Nicht angemeldet";
-                    emailEl.textContent = "Melde dich an, um deine erspielten Gebiete und Punkte zu sehen.";
-                    breakdownEl.innerHTML = `<div class="subject-row"><span>Keine Daten verfügbar.</span></div>`;
-                    return;
-                }
-
                 try {
-                    const userSnap = await getDoc(doc(db, "users", user.uid));
-                    const userData = userSnap.exists() ? userSnap.data() : {};
-
-                    const displayName = userData.displayName || user.displayName || user.email.split("@")[0];
-                    const color = userData.color || "#EAB308";
-
-                    nameEl.textContent = displayName;
-                    emailEl.textContent = user.email;
-                    dotEl.style.backgroundColor = color;
-
                     const subjectsSnap = await getDocs(collection(db, "subjects"));
                     let sumSubjectPoints = 0;
                     let activeCount = 0;
@@ -178,8 +161,7 @@
                         rows.push({ name: subjName, points: pts });
                     }
 
-                    const totalPoints = Math.max(Number(userData.points) || 0, sumSubjectPoints);
-                    document.getElementById("stat-total-points").textContent = `${totalPoints.toLocaleString("de-DE")} Pkt.`;
+                    cachedSubjectSum = sumSubjectPoints;
                     document.getElementById("stat-active-subjects").textContent = `${activeCount} / ${rows.length}`;
                     document.getElementById("stat-best-subject").textContent = bestSubject.points > 0 ? bestSubject.name : "—";
 
@@ -193,7 +175,48 @@
                         `)
                         .join("");
                 } catch (err) {
-                    console.error("Fehler beim Laden des Profils:", err);
+                    console.error("Fehler beim Laden der Fachdaten:", err);
+                }
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                const nameEl = document.getElementById("profile-display-name");
+                const emailEl = document.getElementById("profile-email-sub");
+                const dotEl = document.getElementById("profile-color-dot");
+                const breakdownEl = document.getElementById("subject-breakdown");
+
+                if (unsubscribeUserDoc) {
+                    unsubscribeUserDoc();
+                    unsubscribeUserDoc = null;
+                }
+
+                if (!user) {
+                    nameEl.textContent = "Nicht angemeldet";
+                    emailEl.textContent = "Melde dich an, um deine erspielten Gebiete und Punkte zu sehen.";
+                    breakdownEl.innerHTML = `<div class="subject-row"><span>Keine Daten verfügbar.</span></div>`;
+                    return;
+                }
+
+                // Echtzeit-Listener für Farbe, Name & Gesamtpunkte (kein Neuladen nötig!)
+                unsubscribeUserDoc = onSnapshot(doc(db, "users", user.uid), async (userSnap) => {
+                    const userData = userSnap.exists() ? userSnap.data() : {};
+                    const displayName = userData.displayName || user.displayName || user.email.split("@")[0];
+                    const color = userData.color || "#EAB308";
+
+                    nameEl.textContent = displayName;
+                    emailEl.textContent = user.email;
+                    dotEl.style.backgroundColor = color;
+
+                    await refreshSubjectBreakdown(user);
+                    const totalPoints = Math.max(Number(userData.points) || 0, cachedSubjectSum);
+                    document.getElementById("stat-total-points").textContent = `${totalPoints.toLocaleString("de-DE")} Pkt.`;
+                });
+            });
+
+            // Auch beim Zurück-Navigieren im Browser sofort aktualisieren
+            window.addEventListener("pageshow", () => {
+                if (auth.currentUser) {
+                    refreshSubjectBreakdown(auth.currentUser);
                 }
             });
         </script>
