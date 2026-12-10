@@ -2,12 +2,169 @@
 <html lang="de">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, inital-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Eroberer 9000</title>
         <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
         <script src="{{ url_for('static', filename='script.js') }}" defer></script>
         <script type="module" src="{{ url_for('static', filename='auth/auth.js') }}" defer></script>
+        <style>
+            .subject-tabs {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 10px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .button.active-subject {
+                background-color: #FFCC00;
+                color: #090040;
+                font-weight: bold;
+            }
+            .map-container {
+                position: relative;
+                width: 95%;
+                max-width: 1100px;
+                height: 600px;
+                margin: 10px auto;
+                overflow: hidden;
+                background: radial-gradient(circle at center, #0e034d 0%, #050122 58%, #030017 100%);
+                border: 2px solid #471396;
+                padding: 0;
+            }
+            .map-controls {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                z-index: 10;
+            }
+            #voronoi-map {
+                width: 100%;
+                height: 100%;
+                cursor: grab;
+                user-select: none;
+            }
+            #voronoi-map:active { cursor: grabbing; }
+
+            .coast-glow {
+                filter: drop-shadow(0 0 14px rgba(124, 58, 237, 0.75))
+                        drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
+            }
+            .tile-group {
+                cursor: pointer;
+                transition: opacity 0.18s ease, filter 0.18s ease;
+            }
+            .tile-base {
+                stroke: #030017;
+                stroke-width: 2.2px;
+                stroke-linejoin: round;
+            }
+            .tile-bevel {
+                pointer-events: none;
+                stroke: rgba(255, 255, 255, 0.22);
+                stroke-width: 1.2px;
+                stroke-linejoin: round;
+            }
+
+            /* Wenn ein Gebiet gehovert wird: andere leicht abdunkeln, aktives Gebiet aufleuchten lassen */
+            #tiles-group.has-hover .tile-group {
+                opacity: 0.65;
+            }
+            #tiles-group.has-hover .tile-group.is-hovered {
+                opacity: 1;
+                filter: brightness(1.3) saturate(1.18);
+            }
+
+            /* Glühender Außenrahmen um das gehoverte Gebiet */
+            #highlight-layer {
+                pointer-events: none;
+                filter: drop-shadow(0 0 8px #FFCC00)
+                        drop-shadow(0 0 16px rgba(255, 255, 255, 0.75));
+            }
+            .highlight-outline {
+                fill: rgba(255, 255, 255, 0.14);
+                stroke: #FFCC00;
+                stroke-width: 3px;
+                stroke-linejoin: round;
+            }
+
+            .delaunay-edge {
+                stroke: rgba(226, 212, 255, 0.34);
+                stroke-width: 1.5px;
+                stroke-dasharray: 4 4;
+                pointer-events: none;
+            }
+            .delaunay-node {
+                fill: #ffffff;
+                stroke: #090040;
+                stroke-width: 2px;
+                pointer-events: none;
+            }
+
+            /* Dynamisches Callout-Feld mit schwarzem Zeigestrich */
+            #callout-layer {
+                pointer-events: none;
+            }
+            .pointer-line-halo {
+                stroke: rgba(255, 255, 255, 0.75);
+                stroke-width: 5.5px;
+                stroke-linecap: round;
+                fill: none;
+            }
+            .pointer-line-black {
+                stroke: #000000;
+                stroke-width: 3.2px;
+                stroke-linecap: round;
+                fill: none;
+            }
+            .pointer-dot-outer {
+                fill: #ffffff;
+            }
+            .pointer-dot-inner {
+                fill: #000000;
+            }
+            .callout-box-outer {
+                fill: #090040;
+                stroke: #000000;
+                stroke-width: 3px;
+                filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
+            }
+            .callout-box-accent {
+                fill: none;
+                stroke: #FFCC00;
+                stroke-width: 1.5px;
+            }
+            .callout-title {
+                fill: #ffffff;
+                font-size: 14px;
+                font-weight: bold;
+            }
+            .callout-sub {
+                fill: #e2e8f0;
+                font-size: 12px;
+            }
+            .callout-highlight {
+                fill: #FFCC00;
+                font-size: 12px;
+                font-weight: bold;
+            }
+
+            .modal-backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(3, 0, 23, 0.82);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 3000;
+            }
+            .modal-box {
+                padding: 25px 35px;
+                border: 2px solid #FFCC00;
+                min-width: 320px;
+            }
+            .hidden { display: none !important; }
+        </style>
     </head>
     <body>
         <!-- Overlay backdrop for mobile when menu is open -->
@@ -25,29 +182,25 @@
                     <h1>Die Karte</h1>
                 </div>
                 <div class="rectangle">
-                    <!--Fachauswahl-->
+                    <!-- Fachauswahl -->
                     <div class="subject-tabs" id="subject-tabs">
                         <button class="button active-subject" data-subject="maths">Mathe</button>
                         <button class="button" data-subject="english">Englisch</button>
                     </div>
 
-                    <!--Karte-->
+                    <!-- Karte -->
                     <div class="rectangle map-container" id="map-container">
                         <div class="map-controls">
                             <button class="button" id="reset-zoom-btn">Zentrieren</button>
                         </div>
-                        <svg id="voronoi-map" viewBox="0 0 900 600"></svg>
+                        <svg id="voronoi-map" viewBox="0 0 900 600">
+                            <g id="zoom-layer"></g>
+                            <g id="callout-layer" class="hidden"></g>
+                        </svg>
                     </div>
 
-                    <!-- Tooltip -->
-                    <div id="map-tooltip" class="map-tooltip hidden">
-                        <strong id="tooltip-name">Spieler</strong>
-                        <div id="tooltip-points">0 Punkte</div>
-                        <div id="tooltip-percent" class="tooltip-highlight">0.0% Gebiet</div>
-                    </div>
-
-                    <!-- Challenge -->
-                     <div id="challenge-modal" class="modal-backdrop hidden">
+                    <!-- Challenge Modal -->
+                    <div id="challenge-modal" class="modal-backdrop hidden">
                         <div class="rectangle modal-box">
                             <h2 id="modal-player-name">Spieler herausfordern</h2>
                             <p id="modal-stats"></p>
@@ -56,12 +209,10 @@
                                 <button class="button" id="close-modal-btn">Abbrechen</button>
                             </div>
                         </div>
-                     </div>
+                    </div>
                 </div>
             </main>
-            <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-            <script src="https://cdn.jsdelivr.net/npm/d3-weighted-voronoi@1"></script>
-            <script src="https://cdn.jsdelivr.net/npm/d3-voronoi-treemap@1"></script>
+
             <script type="module" src="{{ url_for('static', filename='map.js') }}"></script>
         </div>
     </body>

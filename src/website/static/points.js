@@ -6,7 +6,7 @@ import {
     getDocs, 
     writeBatch, 
     increment 
-} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 /**
  * Call this whenever a player earns points in a subject.
